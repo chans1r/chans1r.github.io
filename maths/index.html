@@ -87,7 +87,7 @@
 <header class="sticky top-0 z-40 glass border-b border-border">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
     <button onclick="showSection('gallery')" class="flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0">
-      <!-- 學校 Logo：改為讀取外部檔案 ./logo.JPG -->
+      <!-- 學校 Logo -->
       <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white flex items-center justify-center relative border border-pine/20 shadow-sm flex-shrink-0">
         <img src="./logo.JPG" alt="秀明小學" class="w-full h-full object-contain object-center p-1" onerror="this.src='https://via.placeholder.com/150?text=Logo'" />
       </div>
@@ -129,7 +129,7 @@
 
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1 flex flex-col">
 
-  <!-- 【登入系統 (自訂帳號與密碼)】 -->
+  <!-- 【登入系統】 -->
   <section id="section-auth" class="page-section">
     <div class="max-w-sm mx-auto mt-6 sm:mt-10 w-full">
       <div class="text-center mb-8">
@@ -206,9 +206,9 @@
               <input type="text" id="artworkTitle" placeholder="例如：互動幾何計算器" class="w-full px-4 py-2 sm:py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm"/>
             </div>
             <div>
-              <label class="text-sm font-bold text-text mb-2 block">2. 跳轉連結 (必填)</label>
-              <input type="url" id="artworkUrl" placeholder="https://example.com" class="w-full px-4 py-2 sm:py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm"/>
-              <p class="text-xs text-muted mt-1">使用者點擊時，將強制於新分頁導向此網址。</p>
+              <label class="text-sm font-bold text-text mb-2 block">2. 跳轉連結 <span class="text-pine">(選填)</span></label>
+              <input type="url" id="artworkUrl" placeholder="若留空，將自動為您的 HTML 生成專屬獨立網頁" class="w-full px-4 py-2 sm:py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm"/>
+              <p class="text-xs text-muted mt-1">若您有上傳代碼且此處留空，系統會自動幫您產生一組專屬網址。</p>
             </div>
           </div>
           <div class="space-y-4 sm:space-y-5">
@@ -244,7 +244,6 @@
           <div class="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-border min-h-[300px]">
             <div class="px-4 py-2 bg-pine text-white text-xs font-bold flex justify-between items-center tracking-wider">
               <span><span class="text-peach">●</span> <span class="text-gold">●</span> <span class="text-green-400">●</span> HTML 代碼編輯區</span>
-              <!-- 上傳 HTML 按鈕 -->
               <div>
                 <input type="file" id="htmlFileInput" accept=".html,.htm" class="hidden" onchange="handleFileUpload(event)">
                 <button onclick="document.getElementById('htmlFileInput').click()" class="bg-white/20 hover:bg-white/30 text-white px-2 py-1 rounded transition-colors flex items-center gap-1">
@@ -261,7 +260,7 @@
               <svg class="w-4 h-4 text-pine" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>即時預覽
             </div>
             <div class="flex-1 overflow-hidden relative">
-              <iframe id="livePreviewIframe" sandbox="allow-scripts" class="absolute inset-0 w-full h-full border-none bg-white"></iframe>
+              <iframe id="livePreviewIframe" sandbox="allow-scripts allow-same-origin" class="absolute inset-0 w-full h-full border-none bg-white"></iframe>
             </div>
           </div>
         </div>
@@ -276,7 +275,7 @@
   </section>
 
   <!-- 【作品大廳】 -->
-  <section id="section-gallery" class="page-section active flex-1">
+  <section id="section-gallery" class="page-section flex-1">
     <!-- Hero Banner -->
     <div class="relative bg-pine rounded-2xl sm:rounded-[2rem] overflow-hidden mb-6 sm:mb-8 px-6 sm:px-8 py-10 sm:py-14 shadow-float">
       <div class="absolute top-0 right-0 w-full h-full overflow-hidden pointer-events-none">
@@ -289,7 +288,7 @@
         </div>
         <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-5 leading-tight">數字教育資源庫</h1>
         <p class="text-white/80 text-sm sm:text-lg leading-relaxed font-medium max-w-xl">
-          匯聚秀明小學老師們的心血結晶。<br/>點擊卡片即可預覽網頁，或開啟獨立分頁進行教學。
+          匯聚秀明小學老師們的心血結晶。<br/>點擊卡片即可安全預覽網頁，或開啟獨立分頁進行教學。
         </p>
       </div>
     </div>
@@ -328,7 +327,7 @@
 
 <!-- 頁尾署名 -->
 <footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">
-  SYSTEM © DEVELOPED BY 陳沅昊老師
+  系統製作者: 陳沅昊老師
 </footer>
 
 <!-- ③ 側邊欄：個人作品與歷史紀錄管理 -->
@@ -389,7 +388,7 @@
       </div>
     </div>
     <div class="flex-1 bg-white relative">
-      <iframe id="modalIframe" sandbox="allow-scripts" class="w-full h-full border-none"></iframe>
+      <iframe id="modalIframe" sandbox="allow-scripts allow-same-origin" class="w-full h-full border-none"></iframe>
     </div>
   </div>
 </div>
@@ -404,7 +403,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-  import { getFirestore, collection, addDoc, getDocs, updateDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, updateDoc, doc, query, orderBy, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAoof3IOjEKOJrN-FlH70D3qin0CF1vO5E",
@@ -434,12 +433,18 @@
     return url;
   };
 
+  // 控制畫面顯示，加入強制登入安全防護
   window.showSection = (id) => {
+    // 【安全防護】: 只要尚未登入，且不是處於獨立網頁模式，強制踢回 auth
+    if (!currentUser && id !== 'auth' && !window.viewId) {
+      id = 'auth';
+    }
+
     document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
     document.getElementById('section-' + id).classList.add('active');
     document.getElementById('headerFilters').style.display = (id === 'gallery') ? 'flex' : 'none';
     if (id === 'upload' && !document.getElementById('editingWorkId').value) window.resetUploadForm();
-    if (id === 'gallery') window.renderGallery(currentGradeFilter, true); 
+    if (id === 'gallery' && currentUser) window.renderGallery(currentGradeFilter, true); 
     window.scrollTo(0,0);
   };
 
@@ -518,7 +523,9 @@
     const fakeEmail = acc + EMAIL_DOMAIN;
 
     try {
-      await signInWithEmailAndPassword(auth, fakeEmail, pass);
+      const userCredential = await signInWithEmailAndPassword(auth, fakeEmail, pass);
+      currentUser = { uid: userCredential.user.uid, username: userCredential.user.displayName || '老師' };
+      
       window.showToast('登入成功！');
       window.showSection('gallery');
     } catch (error) {
@@ -530,9 +537,10 @@
     await signOut(auth);
     window.closeProfilePanel();
     window.showToast('已登出');
-    window.showSection('gallery');
+    window.showSection('auth');
   };
 
+  let isInitialAuthCheck = true;
   onAuthStateChanged(auth, async (user) => {
     if (user) {
       await user.reload(); 
@@ -549,12 +557,22 @@
       if(!document.getElementById('profileOverlay').classList.contains('hidden')){
          window.renderProfileWorks();
       }
+
+      if (isInitialAuthCheck && !window.viewId) {
+         window.showSection('gallery');
+      }
     } else {
       currentUser = null;
       document.getElementById('navGuest').classList.remove('hidden');
+      document.getElementById('navGuest').classList.add('flex');
       document.getElementById('navUser').classList.add('hidden');
       document.getElementById('navUser').classList.remove('flex');
+
+      if (!window.viewId) {
+         window.showSection('auth');
+      }
     }
+    isInitialAuthCheck = false;
   });
 
   window.fetchWorks = async () => {
@@ -622,7 +640,7 @@
       return `
       <div class="artwork-card bg-surface rounded-2xl border border-border overflow-hidden cursor-pointer" onclick="openPreviewModal('${w.id}')">
         <div class="h-32 sm:h-40 relative bg-gray-50 border-b border-border overflow-hidden group">
-          <iframe sandbox="allow-scripts" srcdoc="${escapeAttr(w.htmlCode)}" class="absolute inset-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none opacity-80 group-hover:opacity-100"></iframe>
+          <iframe sandbox="allow-scripts allow-same-origin" srcdoc="${escapeAttr(w.htmlCode)}" class="absolute inset-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none opacity-80 group-hover:opacity-100"></iframe>
           <span class="absolute top-3 left-3 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold ${gradeTags[w.grade] || 'bg-gray-100 text-gray-700'} shadow-sm border border-black/5">${w.grade}</span>
           ${categoryTag}
         </div>
@@ -658,7 +676,6 @@
     document.getElementById('livePreviewIframe').srcdoc = document.getElementById('htmlCode').value;
   };
 
-  // 處理上傳 HTML 檔案
   window.handleFileUpload = (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -676,28 +693,37 @@
     if (!currentUser) return window.showSection('auth');
     
     const title = document.getElementById('artworkTitle').value.trim();
-    const url = document.getElementById('artworkUrl').value.trim();
+    let url = document.getElementById('artworkUrl').value.trim();
     const grade = document.getElementById('selectedGrade').value;
     const category = document.getElementById('selectedCategory').value;
     const htmlCode = document.getElementById('htmlCode').value.trim();
     const editId = document.getElementById('editingWorkId').value;
 
-    if (!title || !url || !grade || !category || !htmlCode) return alert('請填寫所有欄位 (包含跳轉連結與範疇選擇)');
-
-    const newWorkData = {
-      title, 
-      url: formatLink(url), 
-      grade, 
-      category,
-      htmlCode,
-      userId: currentUser.uid, 
-      username: currentUser.username,
-      updatedAt: Date.now()
-    };
+    if (!title || !grade || !category || !htmlCode) return alert('請填寫作品名稱、年級、範疇及 HTML 代碼');
 
     try {
       document.getElementById('uploadBtn').disabled = true;
       document.getElementById('uploadBtn').textContent = '處理中...';
+
+      const targetId = editId ? editId : doc(collection(db, "works")).id;
+
+      if (!url) {
+        const baseUrl = window.location.origin + window.location.pathname;
+        url = `${baseUrl}?id=${targetId}`;
+      } else {
+        url = formatLink(url);
+      }
+
+      const newWorkData = {
+        title, 
+        url, 
+        grade, 
+        category,
+        htmlCode,
+        userId: currentUser.uid, 
+        username: currentUser.username,
+        updatedAt: Date.now()
+      };
 
       if (editId) {
         const workRef = doc(db, "works", editId);
@@ -715,7 +741,7 @@
         newWorkData.createdAt = Date.now();
         newWorkData.history = [];
         newWorkData.isDeleted = false;
-        await addDoc(collection(db, "works"), newWorkData);
+        await setDoc(doc(db, "works", targetId), newWorkData);
         window.showToast('作品發佈成功');
       }
       
@@ -909,11 +935,35 @@
     }
   };
 
-  // 初始化啟動
-  window.fetchWorks().then(() => {
-    window.renderGallery('全部', false);
-    window.showSection('gallery');
-  });
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // 啟動初始化程序
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  const urlParams = new URLSearchParams(window.location.search);
+  window.viewId = urlParams.get('id');
+
+  if (window.viewId) {
+    // 【特許放行】: 若網址帶有 ID，啟動學生觀看的獨立網頁模式 (無須登入)
+    document.body.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;color:#1A2352;font-weight:bold;">資源載入中...</div>';
+    
+    const docRef = doc(db, "works", window.viewId);
+    getDoc(docRef).then(docSnap => {
+      if (docSnap.exists() && !docSnap.data().isDeleted) {
+        const data = docSnap.data();
+        document.title = data.title + " | 數字教育資源庫";
+        document.body.style.margin = "0";
+        document.body.style.overflow = "hidden";
+        document.body.style.backgroundColor = "#FFFFFF";
+        document.body.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin" style="width:100vw;height:100vh;border:none;" srcdoc="${escapeAttr(data.htmlCode)}"></iframe>`;
+      } else {
+        document.body.innerHTML = '<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;"><h2 style="color:#C42127;margin-bottom:10px;">找不到此資源</h2><p style="color:#86868B;">該網頁可能已被作者刪除或網址有誤。</p></div>';
+      }
+    }).catch(e => {
+      document.body.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">載入失敗，請檢查網路連線。</div>';
+    });
+  } else {
+    // 尚未登入時，先隱藏所有區塊以防止畫面閃爍
+    document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+  }
 
 </script>
 </body>
