@@ -1,6 +1,0 @@
-{
-  "name": "3D 地球探索抽樣實驗",
-  "description": "互動式 3D 模擬地球：向任意方向撥動地球旋轉約三圈後自動停下並記錄該區域顏色（藍、綠、白、黃），完成 20 次轉動後生成統計總結表，專為 iPad 展示最佳化。",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
