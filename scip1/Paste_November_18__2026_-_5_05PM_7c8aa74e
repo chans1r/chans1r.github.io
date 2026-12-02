@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sustain Inc. V18 - Safari 完美適配版</title>
+    <!-- 引入 3D 地球引擎 -->
+    <script src="https://unpkg.com/globe.gl"></script>
+    <style>
+        :root {
+            --panel-glass: rgba(15, 20, 25, 0.85);
+            --text-main: #e0e0e0; --green: #2ecc71; --blue: #3498db;
+            --red: #e74c3c; --yellow: #f1c40f; --purple: #9b59b6;
+        }
+        
+        /* 針對 iPad 與手機瀏覽器的完美滿版適配 */
+        html, body {
+            width: 100%; 
+            height: 100vh; 
+            height: 100dvh; 
+            margin: 0; padding: 0; overflow: hidden;
+            background-color: #000; color: var(--text-main); font-family: 'Segoe UI', sans-serif;
+            box-sizing: border-box; user-select: none;
+            -webkit-user-select: none; 
+        }
+        body { display: flex; flex-direction: column; position: relative;}
+        
+        /* 頂部 HUD */
+        header { background: rgba(0,0,0,0.9); border-bottom: 2px solid var(--green); z-index: 50; flex: 0 0 auto; box-shadow: 0 5px 15px rgba(0,0,0,0.8); position: relative;}
+        .phase-banner { text-align: center; padding: 6px; font-weight: bold; font-size: 1.1rem; background: var(--green); color: black; letter-spacing: 2px; transition: 0.3s;}
+        
+        .top-hud { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 20px;}
+        .hud-item { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .ip-panel { align-items: flex-start; } 
+        .hud-title { font-size: 0.85rem; color: #aaa; margin-bottom: 4px; }
+        .ip-title { font-size: 0.85rem; color: #aaa; margin-bottom: 4px; display: flex; align-items: center; }
+        .hud-value { font-size: 1.4rem; font-weight: bold; color: white; text-shadow: 0 0 10px rgba(255,255,255,0.2);}
+        .val-ip { color: var(--blue); transition: transform 0.1s; } 
+        .val-sdg { color: var(--green); } .val-doom { color: var(--yellow); } .val-backlash { color: var(--red); }
+        .ip-mult { font-size: 0.8rem; color: #f39c12; margin-left: 8px; background: rgba(243, 156, 18, 0.2); padding: 2px 5px; border-radius: 4px; }
+
+        .goal-hint {
+            font-size: 0.8rem; font-weight: bold; color: var(--yellow); margin-top: 6px;
+            background: rgba(241, 196, 15, 0.15); padding: 3px 8px; border-radius: 4px;
+            border: 1px solid rgba(241, 196, 15, 0.4); box-shadow: 0 0 8px rgba(241, 196, 15, 0.2); transition: 0.3s;
+        }
+
+        /* 主視圖容器 */
+        #main-content { 
+            position: relative; flex: 1 1 auto; overflow: hidden; width: 100%; height: 100%;
+            background: url('https://unpkg.com/three-globe/example/img/night-sky.png') center/cover; 
+        }
+        .view-container { position: absolute; width: 100%; height: 100%; left: 0; top: 0; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: 0.4s ease; transform: translateY(20px); z-index: 1; }
+        .view-container.active-view { opacity: 1; visibility: visible; transform: translateY(0); z-index: 10; }
+        .view-content { width: 100%; max-width: 1100px; height: 100%; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; position: relative;}
+
+        /* 地球沙盤 */
+        #view-map .view-content { padding: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        #globeViz { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; cursor: grab; }
+        #globeViz:active { cursor: grabbing; }
+        .globe-instruction { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); padding: 10px 25px; border-radius: 25px; color: #ddd; font-size: 0.95rem; pointer-events: none; border: 1px solid #444; z-index: 20; box-shadow: 0 5px 15px rgba(0,0,0,0.5); text-align: center; width: max-content;}
+        
+        /* 氣泡與動畫 */
+        .bubble { 
+            width: 100%; height: 100%; border-radius: 50%; display: flex; justify-content: center; align-items: center; 
+            cursor: pointer; font-size: 1.2rem; box-shadow: 0 0 15px rgba(255,255,255,0.4); 
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); pointer-events: auto; transform-origin: center;
+        }
+        .bubble-green { background: var(--green); border: 2px solid white;} 
+        .bubble-blue { background: var(--blue); border: 2px solid white;} 
+        .bubble-red { background: var(--red); border: 2px solid white; }
+        @keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        @keyframes shakeWarning { 0% { transform: scale(1) rotate(0deg); filter: brightness(1); } 25% { transform: scale(0.85) rotate(-15deg); filter: brightness(1.5); } 50% { transform: scale(1.15) rotate(15deg); filter: brightness(2); box-shadow: 0 0 25px rgba(255,255,255,0.8); } 75% { transform: scale(0.85) rotate(-15deg); filter: brightness(1.5); } 100% { transform: scale(1) rotate(0deg); filter: brightness(1); } }
+        .warning-anim { animation: shakeWarning 0.3s infinite !important; }
+        @keyframes bubbleBurst { 0% { transform: scale(1); opacity: 1; border-width: 2px; } 50% { transform: scale(1.5); opacity: 0.8; border-width: 4px; } 100% { transform: scale(2.5); opacity: 0; filter: blur(2px); border-width: 0px; } }
+        .bubble.burst { animation: bubbleBurst 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards !important; pointer-events: none; }
+
+        .floating-ip { position: fixed; font-size: 1.6rem; font-weight: bold; z-index: 9999; pointer-events: none; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease-in; text-shadow: 0 0 5px rgba(255,255,255,0.8); }
+        .text-green { color: var(--green); } .text-blue { color: var(--blue); } .text-red { color: var(--red); }
+        .pop-anim { animation: pulseText 0.3s ease-out; }
+        @keyframes pulseText { 0% { transform: scale(1); color: white; } 50% { transform: scale(1.4); color: var(--blue); } 100% { transform: scale(1); color: var(--blue); } }
+
+        /* 決策樹與面板 */
+        .glass-panel { background: var(--panel-glass); backdrop-filter: blur(12px); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); width: 100%; min-height: 80%; box-shadow: 0 10px 30px rgba(0,0,0,0.8);}
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { background: rgba(255,255,255,0.1); color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight:bold; transition: 0.3s; }
+        .tab-btn.active { background: var(--blue); color: white; }
+        .tree-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; position: relative; min-height: 200px; padding: 5px;}
+        
+        .locked-tab::after { content: "⏳ 法案發酵中...\A 必須等待 SDG 達到 " attr(data-next) "% 才能推行新政策"; white-space: pre; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 15, 20, 0.85); display: flex; justify-content: center; align-items: center; color: var(--yellow); font-size: 1.3rem; font-weight: bold; border-radius: 10px; z-index: 10; backdrop-filter: blur(6px); text-align: center; line-height: 1.5; border: 2px dashed var(--yellow); }
+
+        .upgrade-card { background: rgba(0,0,0,0.7); padding: 15px; border-radius: 8px; border-left: 5px solid var(--blue); display: flex; flex-direction: column; justify-content: space-between; position: relative;}
+        .new-tag { position: absolute; top: -10px; right: -10px; background: var(--purple); color: white; font-size: 0.8rem; padding: 3px 8px; border-radius: 10px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.5); animation: popIn 0.5s;}
+        .repeat-tag { position: absolute; top: 10px; right: 10px; color: #888; font-size: 0.8rem; font-weight: bold;}
+        .upgrade-card h3 { margin: 0 0 5px 0; font-size: 1.1rem; }
+        .upgrade-card p { font-size: 0.85rem; color: #bbb; margin: 0 0 10px 0; min-height: 40px; }
+        .upgrade-stats { background: rgba(255,255,255,0.05); padding: 5px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--green); margin-bottom: 12px; display: inline-block; border-left: 3px solid var(--green);}
+        .btn-buy { background: var(--blue); border: none; padding: 10px; border-radius: 5px; color: white; cursor: pointer; width: 100%; font-weight: bold; transition: 0.2s;}
+        .btn-buy:disabled { background: #444 !important; color: #888 !important; cursor: not-allowed; }
+        .btn-amend { background: var(--yellow); color: black; border: none; padding: 10px; border-radius: 5px; cursor: pointer; display: none; width: 100%; font-weight: bold; margin-top: 5px; position: relative; z-index: 20;}
+
+        /* 視圖 3: 數據條 */
+        .data-bars { display: flex; flex-direction: column; gap: 15px; }
+        .bar-wrapper { border: 1px solid #444; border-radius: 5px; padding: 2px; background: #111;}
+        .bar-bg { width: 100%; height: 30px; background: #222; border-radius: 3px; position: relative; overflow: hidden; }
+        .bar-fill { height: 100%; transition: width 0.3s, background-color 0.5s; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 0.9rem; font-weight: bold; text-shadow: 1px 1px 2px black;}
+        .bar-label { position: absolute; left: 15px; top: 6px; font-size: 0.9rem; font-weight: bold; text-shadow: 1px 1px 2px black; z-index: 2;}
+        @keyframes alertBorder { 0% { border-color: #444; } 50% { border-color: var(--red); box-shadow: 0 0 15px var(--red); } 100% { border-color: #444; } }
+
+        /* 底部導航 (加入安全距離墊高) */
+        footer { 
+            flex: 0 0 auto; background: #0a0a0a; z-index: 50; 
+            border-top: 2px solid #333; display: flex; flex-direction: column;
+            /* 針對 Safari 的底部工具列墊高，確保不會被遮擋 */
+            padding-bottom: calc(25px + env(safe-area-inset-bottom)); 
+        }
+        #news-ticker-container { padding: 8px; color: var(--green); font-family: monospace; border-bottom: 1px solid #222; overflow: hidden; white-space: nowrap; background: rgba(0,0,0,0.8);}
+        .nav-buttons { display: flex; justify-content: center; padding: 15px 15px 5px 15px; gap: 15px; max-width: 900px; margin: 0 auto; width: 100%;}
+        .nav-btn { flex: 1; background: #222; border: 1px solid #444; color: #aaa; font-size: 1.1rem; cursor: pointer; padding: 12px 10px; border-radius: 8px; font-weight: bold; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); white-space: nowrap; text-align: center;}
+        .nav-btn.active { background: var(--blue); color: white; border-color: #5dade2; box-shadow: 0 0 20px rgba(52, 152, 219, 0.4); transform: translateY(-4px); }
+
+        /* 彈窗共通樣式 */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 100; backdrop-filter: blur(5px);}
+        .modal-box { background: #1e272e; color: white; width: 90%; max-width: 500px; padding: 30px; border-radius: 10px; box-shadow: 0 15px 40px rgba(0,0,0,1); text-align: center; max-height: 90vh; overflow-y: auto;}
+        
+        /* 問答專屬 */
+        #quiz-title { color: var(--yellow); margin-top: 0; }
+        #quiz-question { font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; text-align: left; background: #2c3e50; padding: 15px; border-radius: 8px;}
+        .quiz-option { width: 100%; padding: 15px; margin-bottom: 10px; background: #34495e; color: white; border: 2px solid transparent; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: 0.2s; text-align: left; font-weight: bold;}
+        .quiz-option:hover { background: #3f5870; border-color: var(--blue); }
+        .event-btn { margin-top: 20px; padding: 12px 30px; background: var(--green); color: black; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; font-size: 1.1rem; transition: 0.2s;}
+        .event-btn:hover { filter: brightness(1.2); transform: scale(1.05); }
+
+        /* 結算頁面專屬樣式 */
+        #summary-modal .modal-box { max-width: 800px; text-align: left; padding: 40px; }
+        .summary-header { text-align: center; border-bottom: 2px solid #444; padding-bottom: 20px; margin-bottom: 20px; }
+        .summary-header h1 { margin: 0; font-size: 2.2rem; }
+        .summary-header p { color: #aaa; font-size: 1.1rem; margin-top: 10px; }
+        .summary-section { margin-bottom: 30px; }
+        .summary-section h3 { color: var(--blue); border-left: 4px solid var(--blue); padding-left: 10px; font-size: 1.3rem;}
+        .summary-list { list-style: none; padding: 0; }
+        .summary-list li { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin-bottom: 10px; line-height: 1.6; }
+        .review-correct { color: var(--green); font-weight: bold; }
+        .review-wrong { color: var(--red); font-weight: bold; }
+        .learning-point { display: block; margin-top: 8px; color: #ddd; font-size: 0.95rem; border-top: 1px dashed #555; padding-top: 8px;}
+        .policy-tag { display: inline-block; background: var(--purple); padding: 4px 10px; border-radius: 20px; font-size: 0.9rem; margin: 5px 5px 5px 0; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="phase-banner" id="phase-banner">◆ 階段 I：啟蒙期 ◆</div>
+        <div class="top-hud">
+            <div class="hud-item ip-panel">
+                <div class="ip-title">⚡ 影響力 (IP) <span class="ip-mult" id="val-ip-mult">x1.0加成</span></div>
+                <div class="hud-value val-ip" id="val-ip">0</div>
+                <div class="goal-hint" id="goal-hint">🎯 目標：SDG達 10%</div>
+            </div>
+            <div class="hud-item">
+                <div class="hud-title">SDG 達成率</div>
+                <div class="hud-value val-sdg" id="val-sdg">0.0%</div>
+            </div>
+            <div class="hud-item">
+                <div class="hud-title">全球升溫</div>
+                <div class="hud-value val-doom" id="val-doom">+0.0°C</div>
+            </div>
+            <div class="hud-item">
+                <div class="hud-title">財團反撲</div>
+                <div class="hud-value val-backlash" id="val-backlash">0.0%</div>
+            </div>
+        </div>
+    </header>
+
+    <div id="main-content">
+        <!-- 視圖 1: 3D 地球 -->
+        <div id="view-map" class="view-container active-view">
+            <div class="view-content">
+                <div id="globeViz"></div>
+                <div class="globe-instruction">👆 點擊氣泡收集 IP，地球會隨 SDG 進度逐漸淨化！</div>
+            </div>
+        </div>
+
+        <!-- 視圖 2: 決策樹 -->
+        <div id="view-initiative" class="view-container">
+            <div class="view-content">
+                <div class="glass-panel">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" onclick="switchTab('tab-advocacy')">A. 社會倡議 (無限)</button>
+                        <button class="tab-btn" onclick="switchTab('tab-policy')">B. 重大政策 (解鎖)</button>
+                        <button class="tab-btn" onclick="switchTab('tab-action')">C. 危機處理 (急救)</button>
+                    </div>
+                    
+                    <div id="tab-advocacy" class="tree-grid">
+                        <div class="upgrade-card" style="border-color: var(--green);">
+                            <div class="repeat-tag">🔁 疊加效率</div>
+                            <h3>📱 社群媒體行銷</h3><p>建立熱搜標籤。初期快速累積影響力的基礎手段。</p>
+                            <span class="upgrade-stats">📈 推進力 +0.02 / IP倍率 +20%</span>
+                            <button class="btn-buy" id="btn-adv1" data-orig-cost="15" data-cost="15" onclick="buyRepeatable('adv1', 'outreach', 0.02, 0.2, 0, 0)">升級 (花費: 15 IP)</button>
+                        </div>
+                        <div class="upgrade-card" style="border-color: var(--green);">
+                            <div class="repeat-tag">🔁 疊加效率</div>
+                            <h3>🏫 校園課綱教育</h3><p>從下一代扎根。成本較高但長期投資回報率極佳。</p>
+                            <span class="upgrade-stats">📈 推進力 +0.06 / IP倍率 +50%</span>
+                            <button class="btn-buy" id="btn-adv2" data-orig-cost="30" data-cost="30" onclick="buyRepeatable('adv2', 'outreach', 0.06, 0.5, 0, 0)">升級 (花費: 30 IP)</button>
+                        </div>
+                    </div>
+
+                    <div id="tab-policy" class="tree-grid" data-next="10" style="display:none;">
+                        <div class="upgrade-card" style="border-color: var(--blue);">
+                            <h3>🌱 禁用一次性塑膠</h3><p>減少海洋污染。推進力穩定，社會阻力微幅上升。</p>
+                            <button class="btn-buy" id="btn-pol1" data-orig-cost="30" data-cost="30" onclick="buyPolicy(this, 30, 0.15, 15, 0, '🌱 禁用一次性塑膠')">推行法案 (花費: 30 IP)</button>
+                        </div>
+
+                        <div class="upgrade-card" id="card-grid" style="display:none; border-color: var(--blue);">
+                            <div class="new-tag">10% 解鎖</div>
+                            <h3>⚡ 綠能電網革命</h3><p>淘汰燃煤電廠。SDG 增速加快，但觸怒能源巨頭。</p>
+                            <button class="btn-buy" id="btn-pol2" data-orig-cost="50" data-cost="50" onclick="buyPolicy(this, 50, 0.25, 30, 0, '⚡ 綠能電網革命')">推行法案 (花費: 50 IP)</button>
+                        </div>
+                        
+                        <div class="upgrade-card" id="card-meat" style="display:none; border-color: var(--blue);">
+                            <div class="new-tag">20% 解鎖</div>
+                            <h3>🍔 人造肉普及</h3><p>降低畜牧業碳排。推進力強且能微降社會阻力。</p>
+                            <button class="btn-buy" id="btn-pol3" data-orig-cost="70" data-cost="70" onclick="buyPolicy(this, 70, 0.35, -10, 0, '🍔 人造肉普及')">推行法案 (花費: 70 IP)</button>
+                        </div>
+
+                        <div class="upgrade-card" id="card-tax" style="display:none; border-color: var(--yellow);">
+                            <div class="new-tag">30% 解鎖</div>
+                            <h3>📜 嚴苛碳稅法案</h3><p>向財團開刀！SDG 暴增，但引發【極端社會阻力】。</p>
+                            <button class="btn-buy" id="btn-carbontax" data-orig-cost="100" data-cost="100" onclick="buyCompromisePolicy(this, 'amend-carbontax', 100, 0.60, 60, '📜 嚴苛碳稅法案')">推行法案 (花費: 100 IP)</button>
+                            <button class="btn-amend" id="amend-carbontax" data-orig-cost="50" data-cost="50" onclick="amendPolicy(this, 50, -0.20, -40)">🤝 提供企業轉型補貼 (花費: 50 IP)</button>
+                        </div>
+
+                        <div class="upgrade-card" id="card-fusion" style="display:none; border-color: var(--purple);">
+                            <div class="new-tag">40% 解鎖</div>
+                            <h3>⚛️ 商用核融合</h3><p>終極潔淨能源。大幅逆轉升溫時鐘！</p>
+                            <button class="btn-buy" id="btn-pol4" data-orig-cost="200" data-cost="200" onclick="buyPolicy(this, 200, 0.5, 0, -1.0, '⚛️ 商用核融合')">研發科技 (花費: 200 IP)</button>
+                        </div>
+                        
+                        <div class="upgrade-card" id="card-ubi" style="display:none; border-color: var(--purple);">
+                            <div class="new-tag">50% 解鎖</div>
+                            <h3>🌍 全民基本收入</h3><p>確保公正轉型，徹底清空民眾的【社會阻力】。</p>
+                            <button class="btn-buy" id="btn-pol5" data-orig-cost="250" data-cost="250" onclick="buyPolicy(this, 250, 0.5, -100, 0, '🌍 全民基本收入')">推行制度 (花費: 250 IP)</button>
+                        </div>
+                    </div>
+
+                    <div id="tab-action" class="tree-grid" style="display:none;">
+                        <div class="upgrade-card" style="border-color: var(--yellow);">
+                            <div class="repeat-tag">🔁 無限應急</div>
+                            <h3>🪧 氣候大遊行</h3><p>安撫民怨。每次使用可大幅降低【社會阻力】。</p>
+                            <span class="upgrade-stats" style="color:var(--yellow); border-color:var(--yellow);">📉 每次消除 25% 社會阻力</span>
+                            <button class="btn-buy" id="btn-act1" data-orig-cost="25" data-cost="25" onclick="buyRepeatable('act1', 'reduce_resist', 0, 0, 25, 0)">發起 (花費: 25 IP)</button>
+                        </div>
+                        <div class="upgrade-card" style="border-color: var(--red);">
+                            <div class="repeat-tag">🔁 無限應急</div>
+                            <h3>🕵️ 反貪腐調查</h3><p>揭露大財團的漂綠騙局，重挫【反撲進度】。</p>
+                            <span class="upgrade-stats" style="color:var(--red); border-color:var(--red);">📉 每次消除 30% 財團反撲進度</span>
+                            <button class="btn-buy" id="btn-act2" data-orig-cost="40" data-cost="40" onclick="buyRepeatable('act2', 'reduce_backlash', 0, 0, 0, 30)">打擊 (花費: 40 IP)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 視圖 3: 數據中心 -->
+        <div id="view-data" class="view-container">
+            <div class="view-content">
+                <div class="glass-panel" style="max-width: 800px; margin: auto;">
+                    <h2 style="margin-top:0;">🌐 全球情勢監控中心</h2>
+                    <div class="data-bars">
+                        <div class="bar-wrapper"><div class="bar-bg"><span class="bar-label">全球 SDG 普及度</span><div class="bar-fill" id="bar-sdg" style="background:var(--green); width:0%;">0%</div></div></div>
+                        <div class="bar-wrapper"><div class="bar-bg"><span class="bar-label" id="label-power">當前推動效率 (每秒)</span><div class="bar-fill" id="bar-power" style="background:var(--blue); width:0%;">0</div></div></div>
+                        <div class="bar-wrapper" id="wrap-resist"><div class="bar-bg"><span class="bar-label" style="color:white;">社會阻力 (⚠️決定推動效率)</span><div class="bar-fill" id="bar-resist" style="background:var(--green); color:black; width:0%;">0%</div></div></div>
+                        <div class="bar-wrapper"><div class="bar-bg"><span class="bar-label" style="color:white;">財團反撲威脅 (⚠️每升10%將觸發嚴重破壞)</span><div class="bar-fill" id="bar-backlash" style="background:var(--red); width:0%;">0%</div></div></div>
+                    </div>
+                    <div style="margin-top: 30px; padding: 15px; background: rgba(231, 76, 60, 0.2); border-left: 4px solid var(--red); border-radius: 5px;">
+                        <h3 style="margin-top:0; color:var(--red);">🚨 危機警告：財團的逆襲</h3>
+                        <ul style="color:#ddd; line-height: 1.6; margin-bottom: 0;">
+                            <li><b>阻力癱瘓：</b>社會阻力若超過 80%，SDG 將停止增長並開始<b>倒退</b>！</li>
+                            <li><b>反撲破壞：</b>財團反撲進度每跨越一個 10% 的倍數區間，就會觸發嚴重破壞事件，<b>每次將直接扣除 10 點 SDG 總達成率！</b>即使將其降回 0，重新攀升仍會繼續觸發破壞。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部導航 -->
+    <footer>
+        <div id="news-ticker-container"><marquee id="news-ticker" scrollamount="6">系統提示：點擊上方選項卡時遊戲會自動暫停，請隨時留意左上方「🎯 目標追蹤器」的指引...</marquee></div>
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="switchNav('view-map', this)"><span>🌍</span> 沙盤</button>
+            <button class="nav-btn" onclick="switchNav('view-initiative', this)"><span>🧬</span> 決策</button>
+            <button class="nav-btn" onclick="switchNav('view-data', this)"><span>📊</span> 數據</button>
+        </div>
+    </footer>
+
+    <!-- 問答彈窗 -->
+    <div id="quiz-modal" class="modal-overlay">
+        <div class="modal-box" style="border-top: 8px solid var(--yellow);">
+            <h2 id="quiz-title">❓ 里程碑知識考驗</h2>
+            <div id="quiz-question">題目載入中...</div>
+            <div id="quiz-options-container">
+                <button class="quiz-option" id="quiz-opt-1" onclick="answerQuiz(0)">選項 A</button>
+                <button class="quiz-option" id="quiz-opt-2" onclick="answerQuiz(1)">選項 B</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 系統事件/一般結局彈窗 -->
+    <div id="event-modal" class="modal-overlay">
+        <div class="modal-box" id="event-box" style="border-top: 8px solid var(--green);">
+            <h2 id="event-title">事件結果</h2>
+            <p id="event-desc" style="line-height: 1.6; color:#ccc; margin-bottom: 25px;">描述</p>
+            <button class="event-btn" id="event-main-btn" onclick="closeEvent()">繼續遊戲</button>
+        </div>
+    </div>
+
+    <!-- 🌟 結算回顧頁面 (Summary Modal) -->
+    <div id="summary-modal" class="modal-overlay">
+        <div class="modal-box" style="border-top: 8px solid var(--blue);">
+            <div class="summary-header">
+                <h1 id="summary-title">🌍 結算報告</h1>
+                <p id="summary-subtitle">總結您的永續發展旅程</p>
+            </div>
+            
+            <div class="summary-section">
+                <h3>📜 您成功推動的重大法案</h3>
+                <div id="summary-policies"></div>
+            </div>
+
+            <div class="summary-section">
+                <h3>🧠 永續知識回顧</h3>
+                <ul class="summary-list" id="summary-quizzes"></ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="event-btn" style="background:var(--blue); color:white; padding: 15px 40px; font-size:1.2rem;" onclick="restartGame()">🔄 重新開始遊戲</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+
+    // --- 1. 遊戲核心狀態與初始化 ---
+    let game;
+    let repeatCosts;
+    let initialInitiativeHTML = ""; 
+
+    function initGameState() {
+        game = {
+            ip: 10, ipMultiplier: 1.0, 
+            sdg: 0, doom: 0.0, backlash: 0, resistance: 0,
+            growthRate: 0.02, doomRate: 0.003, backlashRate: 0,
+            phase: 1, nextMilestone: 10,
+            lastBacklashLevel: 0, storyIndex: 0, 
+            isPaused: false, isMenuPaused: false, isPolicyLocked: false, isGameOver: false,
+            history: { policies:[], quizzes:[] }
+        };
+        repeatCosts = { adv1: 15, adv2: 30, act1: 25, act2: 40 };
+    }
+    initGameState();
+
+    window.onload = () => {
+        initialInitiativeHTML = document.getElementById('view-initiative').innerHTML;
+        initGlobe(); 
+        updatePhaseText();
+        updateUI();
+    };
+
+    function lerpColor(c1, c2, t) {
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+        return `rgb(${r},${g},${b})`;
+    }
+
+    // --- 2. 敘事劇本與題庫 (含 Learning Point) ---
+    const backlashStories =[
+        { title: "「漂綠」廣告狂潮", desc: "跨國財團砸下數十億美金播放虛假的環保廣告，宣稱種植單一樹種即可抵消碳排，嚴重混淆了大眾視聽。" },
+        { title: "假科學報告流傳", desc: "網路上突然充斥著由化石產業秘密資助的「氣候變遷是自然週期騙局」假新聞，讓民眾對減碳失去信心。" },
+        { title: "環保法規大轉彎", desc: "利益集團成功遊說關鍵政客，多項原本已經在推行的減碳法規遭到秘密擱置甚至廢除。" },
+        { title: "綠能稅制打壓", desc: "受資本控制的保守派政府，以「平衡電網負載」為藉口，對太陽能與風力發電徵收懲罰性重稅。" },
+        { title: "核心人士遭打壓", desc: "跨國企業聯手發動法律戰，多名核心的永續倡議者面臨天價訴訟與逮捕，組織運作陷入癱瘓。" },
+        { title: "化石燃料補貼擴大", desc: "政府假借「挽救經濟復甦」之名，再次向瀕臨淘汰的石油與煤炭企業注資數千億美元的補貼。" },
+        { title: "主流媒體聯合抹黑", desc: "由大財閥控制的多家主流媒體，日夜輪播將永續運動描繪成「毀滅國家經濟的極端恐怖主義」。" },
+        { title: "退出國際氣候協定", desc: "在極端資本的政治操弄下，世界上幾個主要的碳排放大國正式宣布退出國際氣候減排協定。" },
+        { title: "綠色基礎設施遭破壞", desc: "極端既得利益勢力暗中煽動並雇傭暴徒，趁夜大規模破壞剛建好的風力發電廠與綠能儲電設施。" }
+    ];
+
+    const quizzes =[
+        { 
+            trigger: 10, title: "【10% 里程碑】溫室氣體來源", question: "全球溫室氣體排放中，哪一個產業佔比最高？", 
+            options:[ { text: "A. 能源與電力生產", isCorrect: true }, { text: "B. 交通運輸", isCorrect: false } ], unlockId: "card-grid", 
+            successMsg: "🎉 回答正確！能源生產佔了超過70%的碳排。<br><b>解鎖：【⚡ 綠能電網革命】</b>", 
+            failMsg: "❌ 回答錯誤。正確答案為「能源與電力生產」。<br><b>社會阻力暴增 20%</b>！",
+            learningPoint: "全球溫室氣體排放中，【能源與電力生產】佔比最高（超過70%）。轉型潔淨能源是減碳首要任務。"
+        },
+        { 
+            trigger: 20, title: "【20% 里程碑】食物浪費", question: "SDG 第12項為「負責任的消費與生產」，全球每年約有多少比例的食物被浪費掉？", 
+            options:[ { text: "A. 約十分之一", isCorrect: false }, { text: "B. 約三分之一", isCorrect: true } ], unlockId: "card-meat", 
+            successMsg: "🎉 回答正確！減少食物浪費是減碳關鍵。<br><b>解鎖：【🍔 人造肉普及】</b>", 
+            failMsg: "❌ 回答錯誤。高達三分之一的食物被浪費。<br><b>社會阻力暴增 20%</b>！",
+            learningPoint: "全球每年高達【三分之一 (13億噸)】的食物被浪費。減少剩食能大幅降低不必要的碳排與資源消耗。"
+        },
+        { 
+            trigger: 30, title: "【30% 里程碑】氣候目標", question: "為了將全球暖化限制在安全範圍內（+1.5°C），2050年全球必須達成什麼目標？", 
+            options:[ { text: "A. 碳排放減半", isCorrect: false }, { text: "B. 淨零排放 (Net Zero)", isCorrect: true } ], unlockId: "card-tax", 
+            successMsg: "🎉 回答正確！我們必須達到淨零排放。<br><b>解鎖：【📜 嚴苛碳稅法案】</b>", 
+            failMsg: "❌ 回答錯誤。我們必須達到「淨零排放」。<br><b>社會阻力暴增 20%</b>！",
+            learningPoint: "為了將升溫控制在1.5°C內，防止極端氣候失控，全球必須在 2050 年達成【淨零排放 (Net Zero)】。"
+        },
+        { 
+            trigger: 40, title: "【40% 里程碑】自然碳匯", question: "哪種生態系統吸收二氧化碳的效率極高，被稱為「藍碳」？", 
+            options:[ { text: "A. 紅樹林與海草床", isCorrect: true }, { text: "B. 熱帶雨林", isCorrect: false } ], unlockId: "card-fusion", 
+            successMsg: "🎉 回答正確！海洋生態是最大的碳匯。<br><b>解鎖：【⚛️ 商用核融合】</b>", 
+            failMsg: "❌ 回答錯誤。正確答案是紅樹林與海草床。<br><b>社會阻力暴增 20%</b>！",
+            learningPoint: "紅樹林與海草床被稱為【藍碳 (Blue Carbon)】，其吸收與儲存二氧化碳的效率極高，是重要的自然防線。"
+        },
+        { 
+            trigger: 50, title: "【50% 里程碑】社會平權", question: "在推動產業綠色轉型時，為了確保沒有弱勢群體被犧牲，這被稱為什麼概念？", 
+            options:[ { text: "A. 公正轉型", isCorrect: true }, { text: "B. 綠色經濟", isCorrect: false } ], unlockId: "card-ubi", 
+            successMsg: "🎉 回答正確！環保必須兼顧平權。<br><b>解鎖：【🌍 全民基本收入】</b>", 
+            failMsg: "❌ 回答錯誤。正確答案為「公正轉型」。<br><b>社會阻力暴增 20%</b>！",
+            learningPoint: "在產業轉型過程中，必須保障受影響勞工與弱勢族群的權益，落實【公正轉型 (Just Transition)】。"
+        }
+    ];
+
+    // --- 3. Globe.gl 3D 地球 ---
+    let world, countriesData =[], coloredCountries = new Set(), bubblesData =[];
+    
+    function initGlobe() {
+        const globeContainer = document.getElementById('globeViz');
+        world = Globe()(globeContainer)
+            .backgroundColor('rgba(0,0,0,0)') 
+            .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+            .showAtmosphere(true).atmosphereColor('#5d4037').atmosphereAltitude(0.15) 
+            .htmlElementsData(bubblesData).htmlElement(d => {
+                const wrapper = document.createElement('div');
+                wrapper.style.position = 'absolute';
+                wrapper.style.width = '45px'; wrapper.style.height = '45px';
+                wrapper.style.pointerEvents = 'none';
+
+                const el = document.createElement('div'); 
+                el.innerHTML = d.icon; 
+                el.className = `bubble bubble-${d.color} ${d.isExploding ? 'burst' : ''} ${d.isWarning ? 'warning-anim' : ''}`;
+                el.id = `bubble-${d.id}`;
+                
+                el.onpointerdown = (e) => { 
+                    e.stopPropagation(); 
+                    if(el.classList.contains('burst')) return; 
+                    handleBubbleClick(d, e); 
+                }; 
+                wrapper.appendChild(el);
+                return wrapper;
+            });
+        
+        world.controls().autoRotate = true; world.controls().autoRotateSpeed = 0.8; world.controls().enableZoom = true; world.pointOfView({ altitude: 2 });
+        
+        fetch('https://raw.githubusercontent.com/vasturiano/globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson')
+            .then(res => res.json()).then(countries => {
+                countriesData = countries.features;
+                world.polygonsData(countriesData)
+                     .polygonCapColor(d => coloredCountries.has(d.properties.ISO_A2) ? 'rgba(46, 204, 113, 0.2)' : 'rgba(20, 20, 25, 0.85)')
+                     .polygonSideColor(() => 'rgba(0,0,0,0.1)')
+                     .polygonStrokeColor(() => '#111')
+                     .polygonAltitude(0.015);
+            });
+
+        setTimeout(() => {
+            let canvasEl = document.querySelector('#globeViz canvas');
+            if(canvasEl) canvasEl.style.transition = "filter 1s linear";
+        }, 1000);
+            
+        window.addEventListener('resize', () => { 
+            if(world) world.width(globeContainer.clientWidth).height(globeContainer.clientHeight); 
+        });
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+    }
+
+    function updateGlobeColors() {
+        if(!world || countriesData.length === 0) return;
+        let sdgRatio = Math.min(100, Math.max(0, game.sdg)) / 100;
+        
+        let canvasEl = document.querySelector('#globeViz canvas');
+        if(canvasEl) {
+            let grayscale = 70 - (70 * sdgRatio);     
+            let sepia = 40 - (40 * sdgRatio);         
+            let brightness = 0.5 + (0.7 * sdgRatio);  
+            let saturate = 0.5 + (1.0 * sdgRatio);    
+            canvasEl.style.filter = `grayscale(${grayscale}%) sepia(${sepia}%) brightness(${brightness}) saturate(${saturate})`;
+        }
+
+        const murkyColor = [93, 64, 55];       
+        const skyBlueColor = [135, 206, 235];  
+        world.atmosphereColor(lerpColor(murkyColor, skyBlueColor, sdgRatio));
+        world.atmosphereAltitude(0.15 + (0.1 * sdgRatio)); 
+
+        let targetCount = Math.floor(sdgRatio * countriesData.length);
+        if(coloredCountries.size < targetCount) {
+            let uncolored = countriesData.filter(d => !coloredCountries.has(d.properties.ISO_A2));
+            if(uncolored.length > 0) { coloredCountries.add(uncolored[Math.floor(Math.random() * uncolored.length)].properties.ISO_A2); world.polygonsData(countriesData); }
+        } else if (coloredCountries.size > targetCount && coloredCountries.size > 0) {
+            let arr = Array.from(coloredCountries);
+            coloredCountries.delete(arr[arr.length - 1]); world.polygonsData(countriesData);
+        }
+    }
+
+    // --- 4. 氣泡與特效 ---
+    function triggerBubbleExplosion(id) {
+        let b = bubblesData.find(x => x.id === id);
+        if(b) b.isExploding = true;
+        let el = document.getElementById(`bubble-${id}`);
+        if(el) { el.classList.remove('warning-anim'); el.classList.add('burst'); el.onpointerdown = null; }
+        setTimeout(() => {
+            let rmIndex = bubblesData.findIndex(x => x.id === id);
+            if(rmIndex !== -1) { bubblesData.splice(rmIndex, 1); world.htmlElementsData(bubblesData); }
+        }, 300); 
+    }
+
+    function spawnFloatingIP(e, amount, colorClass) {
+        const floater = document.createElement('div');
+        floater.className = `floating-ip text-${colorClass}`;
+        floater.innerText = `+${amount}`;
+        
+        // 修正觸控事件 (支援手指與滑鼠)
+        let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        if(!clientX) return;
+
+        floater.style.left = `${clientX}px`; floater.style.top = `${clientY}px`;
+        document.body.appendChild(floater);
+
+        const target = document.getElementById('val-ip').getBoundingClientRect();
+        const tx = target.left + target.width/2 - clientX;
+        const ty = target.top + target.height/2 - clientY;
+
+        void floater.offsetWidth; 
+        floater.style.transform = `translate(${tx}px, ${ty}px) scale(0.5)`;
+        floater.style.opacity = '0';
+
+        setTimeout(() => {
+            floater.remove();
+            const ipEl = document.getElementById('val-ip');
+            ipEl.classList.remove('pop-anim'); void ipEl.offsetWidth; ipEl.classList.add('pop-anim');
+        }, 600);
+    }
+
+    function spawnBubble() {
+        if(game.isPaused || game.isMenuPaused || game.isGameOver || !document.getElementById('view-map').classList.contains('active-view')) return;
+        let type = Math.random();
+        let b = { id: Math.random().toString(), lat: (Math.random() - 0.5) * 140, lng: (Math.random() - 0.5) * 360, timeLeft: 2500, isExploding: false, isWarning: false }; 
+        if(game.phase >= 2 && type > 0.75) { b.color = 'red'; b.icon = '⚠️'; b.isThreat = true; } else if (type > 0.3) { b.color = 'green'; b.icon = '🌱'; } else { b.color = 'blue'; b.icon = '🔬'; }
+        bubblesData.push(b); world.htmlElementsData(bubblesData);
+    }
+    
+    function handleBubbleClick(b, e) {
+        if(game.isPaused || game.isMenuPaused || game.isGameOver || b.isExploding) return;
+        let gain = 0;
+        if (b.color === 'red') gain = Math.floor(1 * game.ipMultiplier); 
+        else if (b.color === 'green') gain = Math.floor(2 * game.ipMultiplier); 
+        else gain = Math.floor(5 * game.ipMultiplier); 
+        
+        game.ip += gain;
+        spawnFloatingIP(e, gain, b.color);
+        triggerBubbleExplosion(b.id);
+        updateUI();
+    }
+
+    // --- 5. UI 與控制 ---
+    function restartGame() {
+        initGameState(); 
+        currentQuiz = null;
+        bubblesData =[]; world.htmlElementsData(bubblesData);
+        coloredCountries.clear(); world.polygonsData(countriesData);
+        
+        document.getElementById('view-initiative').innerHTML = initialInitiativeHTML;
+        unlockPolicyTree();
+        switchNav('view-map', document.querySelectorAll('.nav-btn')[0]);
+        updatePhaseText(); 
+        updateUI();
+        
+        let canvasEl = document.querySelector('#globeViz canvas');
+        if(canvasEl) canvasEl.style.filter = `grayscale(70%) sepia(40%) brightness(0.5) saturate(0.5)`;
+        
+        document.getElementById('summary-modal').style.display = 'none';
+        closeEvent();
+    }
+
+    function updatePhaseText() {
+        let banner = document.getElementById('phase-banner');
+        let text = "";
+        if(game.phase === 1) { text = "◆ 階段 I：啟蒙期 ◆"; banner.style.background = "var(--green)"; banner.style.color = "black"; } 
+        else if(game.phase === 2) { text = "⚠️ 階段 II：反撲期 (請控制社會阻力)"; banner.style.background = "var(--yellow)"; banner.style.color = "black"; } 
+        else { text = "🔥 階段 III：氣候崩潰與財團決戰"; banner.style.background = "var(--red)"; banner.style.color = "white"; }
+        
+        if (game.isMenuPaused && !game.isGameOver) banner.innerText = text + " 【⏸️ 遊戲暫停中】";
+        else banner.innerText = text;
+    }
+
+    function switchNav(id, btn) {
+        document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active-view')); document.getElementById(id).classList.add('active-view');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+        if(id === 'view-map') {
+            game.isMenuPaused = false;
+            setTimeout(() => { const container = document.getElementById('globeViz'); if(world) world.width(container.clientWidth).height(container.clientHeight); }, 50);
+        } else { game.isMenuPaused = true; }
+        updatePhaseText(); 
+    }
+
+    function switchTab(id) {
+        document.getElementById('tab-advocacy').style.display = 'none'; document.getElementById('tab-policy').style.display = 'none'; document.getElementById('tab-action').style.display = 'none';
+        document.getElementById(id).style.display = 'grid';
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); event.target.classList.add('active');
+    }
+    
+    function showEvent(title, desc, color) {
+        game.isPaused = true;
+        document.getElementById('event-box').style.borderTopColor = color; document.getElementById('event-title').innerText = title; document.getElementById('event-title').style.color = color;
+        document.getElementById('event-desc').innerHTML = desc; 
+        document.getElementById('event-modal').style.display = 'flex';
+    }
+    
+    function closeEvent() { document.getElementById('event-modal').style.display = 'none'; game.isPaused = false; }
+    function setNews(text) { document.getElementById('news-ticker').innerText = text; }
+
+    function lockPolicyTree() {
+        if(game.nextMilestone > 50) return; 
+        game.isPolicyLocked = true;
+        document.getElementById('tab-policy').classList.add('locked-tab');
+        document.getElementById('tab-policy').setAttribute('data-next', game.nextMilestone);
+    }
+    function unlockPolicyTree() {
+        game.isPolicyLocked = false;
+        document.getElementById('tab-policy').classList.remove('locked-tab');
+    }
+
+    // --- 6. 技能升級 ---
+    function buyRepeatable(id, type, growthValue, ipMultValue, resistReducValue, backlashReducValue) {
+        let cost = repeatCosts[id];
+        if(game.ip >= cost) {
+            game.ip -= cost;
+            if(type === 'outreach') { game.growthRate += growthValue; game.ipMultiplier += ipMultValue; }
+            if(type === 'reduce_resist') game.resistance = Math.max(0, game.resistance - resistReducValue);
+            if(type === 'reduce_backlash') { game.backlash = Math.max(0, game.backlash - backlashReducValue); game.lastBacklashLevel = Math.floor(game.backlash / 10); }
+            
+            let multiplier = (id === 'adv1') ? 1.3 : (id === 'adv2') ? 1.4 : 1.2;
+            repeatCosts[id] = Math.floor(cost * multiplier);
+            let btn = document.getElementById('btn-' + id);
+            btn.setAttribute('data-cost', repeatCosts[id]); btn.innerText = btn.innerText.split('(')[0] + `(花費: ${repeatCosts[id]} IP)`;
+            let origBg = btn.style.background; btn.style.background = "var(--green)"; btn.style.color = "black";
+            setTimeout(() => { btn.style.background = origBg; btn.style.color = "white"; }, 300);
+            updateUI();
+        }
+    }
+
+    // 🌟 購買政策時記錄歷史
+    function buyPolicy(btn, cost, growthValue, resistValue, doomCure, titleText) {
+        let currentCost = parseInt(btn.getAttribute('data-cost'));
+        if(game.ip >= currentCost) {
+            game.ip -= currentCost; game.growthRate += growthValue; game.ipMultiplier += 0.5; 
+            if (doomCure < 0) game.doom = Math.max(0, game.doom + doomCure);
+            if (resistValue === -100) game.resistance = 0; else game.resistance += resistValue;
+            
+            // 記錄歷程
+            game.history.policies.push(titleText);
+
+            btn.dataset.bought = "true"; btn.innerText = "已推行"; btn.style.background = "#555"; btn.style.color = "#aaa";
+            if(game.nextMilestone <= 50) { setNews("📰 新聞：重大法案已通過！社會進入陣痛期，決策樹進入鎖定期。"); lockPolicyTree(); } 
+            else { setNews("📰 新聞：重大法案已通過！我們已突破政策瓶頸，無需等待即可繼續推行新法案！"); }
+            updateUI();
+        }
+    }
+
+    function buyCompromisePolicy(btn, amendId, cost, growthValue, resistValue, titleText) {
+        let currentCost = parseInt(btn.getAttribute('data-cost'));
+        if(game.ip >= currentCost) {
+            game.ip -= currentCost; game.growthRate += growthValue; game.resistance += resistValue; game.ipMultiplier += 0.5;
+            
+            game.history.policies.push(titleText); // 記錄
+
+            btn.dataset.bought = "true"; btn.style.display = 'none'; document.getElementById(amendId).style.display = 'block';
+            if(game.nextMilestone <= 50) lockPolicyTree();
+            showEvent("⚠️ 社會震撼彈！", "激進法案強制推行！雖然效率暴增，但傳統產業揚言罷工，<b>社會阻力狂飆</b>！<br><br>👉 請點擊政策旁的「妥協按鈕」，或切換到「C.危機處理」來平息民怨。", "var(--yellow)");
+            updateUI();
+        }
+    }
+    function amendPolicy(btn, cost, growthPenalty, resistReduction) {
+        let currentCost = parseInt(btn.getAttribute('data-cost'));
+        if(game.ip >= currentCost) {
+            game.ip -= currentCost; game.growthRate += growthPenalty; game.resistance = Math.max(0, game.resistance + resistReduction);
+            btn.dataset.bought = "true"; btn.innerText = "已退讓"; btn.style.background = "#555"; btn.style.color = "#aaa";
+            setNews("📰 新聞：政府妥協提供轉型補貼，罷工危機暫時解除。"); updateUI();
+        }
+    }
+
+    // --- 7. 問答系統 (含記錄成績) ---
+    function triggerQuiz() {
+        game.isPaused = true;
+        currentQuiz = quizzes.find(q => q.trigger === game.nextMilestone);
+        if(!currentQuiz) { game.nextMilestone += 10; unlockPolicyTree(); game.isPaused = false; return; }
+        
+        document.getElementById('quiz-title').innerText = currentQuiz.title;
+        document.getElementById('quiz-question').innerText = currentQuiz.question;
+        document.getElementById('quiz-opt-1').innerText = currentQuiz.options[0].text;
+        document.getElementById('quiz-opt-2').innerText = currentQuiz.options[1].text;
+        document.getElementById('quiz-opt-1').style.background = "#34495e";
+        document.getElementById('quiz-opt-2').style.background = "#34495e";
+        document.getElementById('quiz-modal').style.display = 'flex';
+    }
+
+    function answerQuiz(optionIndex) {
+        let isCorrect = currentQuiz.options[optionIndex].isCorrect;
+        document.getElementById('quiz-modal').style.display = 'none';
+        
+        // 🌟 記錄測驗成績與知識點
+        game.history.quizzes.push({
+            title: currentQuiz.title,
+            isCorrect: isCorrect,
+            point: currentQuiz.learningPoint
+        });
+
+        if(isCorrect) {
+            document.getElementById(currentQuiz.unlockId).style.display = 'flex';
+            showEvent("知識考驗結果", currentQuiz.successMsg, "var(--green)");
+        } else {
+            game.resistance = Math.min(100, game.resistance + 20); 
+            showEvent("知識考驗結果", currentQuiz.failMsg, "var(--red)");
+        }
+        game.nextMilestone += 10;
+        unlockPolicyTree();
+        updateUI();
+    }
+
+    // --- 8. 顯示結算頁面 (Summary Builder) ---
+    function showSummaryPage(isWin) {
+        game.isPaused = true;
+        let modal = document.getElementById('summary-modal');
+        let titleEl = document.getElementById('summary-title');
+        let subEl = document.getElementById('summary-subtitle');
+        
+        if(isWin) {
+            titleEl.innerText = "🏆 勝利：地球重生";
+            titleEl.style.color = "var(--green)";
+            subEl.innerText = "恭喜！您成功帶領全人類達成了永續目標，以下是您的學習歷程回顧：";
+        } else {
+            titleEl.innerText = "💀 失敗：任務終止";
+            titleEl.style.color = "var(--red)";
+            subEl.innerText = "雖然未能在時限內拯救地球，但請將這些永續知識銘記在心：";
+        }
+
+        // 渲染政策標籤
+        let policyContainer = document.getElementById('summary-policies');
+        policyContainer.innerHTML = "";
+        if(game.history.policies.length === 0) {
+            policyContainer.innerHTML = "<span style='color:#777;'>未推行任何重大法案</span>";
+        } else {
+            game.history.policies.forEach(p => {
+                let span = document.createElement('span');
+                span.className = "policy-tag";
+                span.innerText = p;
+                policyContainer.appendChild(span);
+            });
+        }
+
+        // 渲染測驗回顧
+        let quizList = document.getElementById('summary-quizzes');
+        quizList.innerHTML = "";
+        if(game.history.quizzes.length === 0) {
+            quizList.innerHTML = "<li style='color:#777; text-align:center;'>尚未參與任何知識考驗</li>";
+        } else {
+            game.history.quizzes.forEach(q => {
+                let li = document.createElement('li');
+                let status = q.isCorrect ? "<span class='review-correct'>✅ 答對</span>" : "<span class='review-wrong'>❌ 答錯</span>";
+                li.innerHTML = `<strong>${q.title}</strong> - ${status} <span class="learning-point">💡 <b>知識點：</b>${q.point}</span>`;
+                quizList.appendChild(li);
+            });
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    // --- 9. UI 與 主迴圈 ---
+    function updateUI() {
+        document.getElementById('val-ip').innerText = Math.floor(game.ip);
+        document.getElementById('val-ip-mult').innerText = "x" + game.ipMultiplier.toFixed(1) + "加成";
+        document.getElementById('val-sdg').innerText = game.sdg.toFixed(1) + "%";
+        document.getElementById('val-doom').innerText = "+" + game.doom.toFixed(2) + "°C";
+        document.getElementById('val-backlash').innerText = game.backlash.toFixed(1) + "%";
+        
+        document.getElementById('bar-sdg').style.width = Math.min(100, Math.max(0, game.sdg)) + "%"; 
+        document.getElementById('bar-sdg').innerText = Math.max(0, game.sdg).toFixed(1) + "%";
+        document.getElementById('bar-backlash').style.width = Math.min(100, game.backlash) + "%"; 
+        
+        let resistBar = document.getElementById('bar-resist');
+        let resistWrap = document.getElementById('wrap-resist');
+        resistBar.style.width = Math.min(100, game.resistance) + "%"; 
+        resistBar.innerText = game.resistance.toFixed(1) + "%";
+
+        if(game.resistance >= 80) { resistBar.style.backgroundColor = "var(--red)"; resistBar.style.color = "white"; resistWrap.style.animation = "alertBorder 0.8s infinite"; } 
+        else if (game.resistance >= 50) { resistBar.style.backgroundColor = "var(--yellow)"; resistBar.style.color = "black"; resistWrap.style.animation = "none"; resistWrap.style.borderColor = "var(--yellow)"; } 
+        else { resistBar.style.backgroundColor = "var(--green)"; resistBar.style.color = "black"; resistWrap.style.animation = "none"; resistWrap.style.borderColor = "#444"; }
+        
+        let goalHint = document.getElementById('goal-hint');
+        if (game.nextMilestone <= 50) { goalHint.innerText = `🎯 目標：SDG達 ${game.nextMilestone}%`; goalHint.style.color = "var(--yellow)"; goalHint.style.borderColor = "var(--yellow)"; goalHint.style.background = "rgba(241, 196, 15, 0.15)"; } 
+        else if (game.sdg < 100) { goalHint.innerText = `🎯 目標：拯救地球 100%`; goalHint.style.color = "var(--green)"; goalHint.style.borderColor = "var(--green)"; goalHint.style.background = "rgba(46, 204, 113, 0.15)"; }
+        
+        document.querySelectorAll('.btn-buy, .btn-amend').forEach(btn => {
+            let cost = parseInt(btn.getAttribute('data-cost'));
+            if(isNaN(cost)) return;
+            if(btn.dataset.bought === "true") { btn.disabled = true; return; }
+            let isPolicyBtn = btn.closest('#tab-policy') !== null; let isAmendBtn = btn.classList.contains('btn-amend');
+            if(isPolicyBtn && game.isPolicyLocked && !isAmendBtn) { btn.disabled = true; return; }
+            btn.disabled = game.ip < cost;
+        });
+    }
+
+    // 微迴圈 (氣泡控制)
+    setInterval(() => {
+        if(game.isPaused || game.isMenuPaused || game.isGameOver) return;
+        for (let i = bubblesData.length - 1; i >= 0; i--) {
+            let b = bubblesData[i];
+            if (b.isExploding) continue;
+            b.timeLeft -= 100;
+            if (b.timeLeft <= 1000 && !b.isWarning) { b.isWarning = true; let el = document.getElementById(`bubble-${b.id}`); if (el) el.classList.add('warning-anim'); }
+            if (b.timeLeft <= 0) {
+                if (b.isThreat) { game.backlash += 5; setNews("🚨 緊急：您忽略了紅色危機，財團反撲勢力暗中增長！"); updateUI(); }
+                triggerBubbleExplosion(b.id);
+            }
+        }
+    }, 100);
+
+    // 宏觀迴圈 (資源與事件)
+    setInterval(() => {
+        if(game.isPaused || game.isMenuPaused || game.isGameOver) return;
+
+        let actualGrowth = game.growthRate;
+        let powerBar = document.getElementById('bar-power');
+        let powerLabel = document.getElementById('label-power');
+        
+        if(game.resistance >= 80) { actualGrowth = -0.1; powerBar.style.backgroundColor = "var(--red)"; powerBar.style.color = "white"; powerLabel.innerText = "當前效率 (社會暴動)"; powerBar.innerText = "負增長(倒退中)"; } 
+        else if(game.resistance >= 50) { actualGrowth *= 0.3; powerBar.style.backgroundColor = "var(--yellow)"; powerBar.style.color = "black"; powerLabel.innerText = "當前效率 (黃色警戒)"; powerBar.innerText = actualGrowth.toFixed(3) + " (受阻)"; } 
+        else { powerBar.style.backgroundColor = "var(--blue)"; powerBar.style.color = "white"; powerLabel.innerText = "當前效率 (正常推進)"; powerBar.innerText = actualGrowth.toFixed(3); }
+        powerBar.style.width = Math.min(100, Math.abs(actualGrowth) * 50) + "%"; 
+
+        game.sdg = Math.max(0, game.sdg + actualGrowth); game.doom += game.doomRate;
+        
+        let currentBacklashRate = game.backlashRate;
+        if(game.resistance >= 80) currentBacklashRate += 0.6; else if(game.resistance >= 50) currentBacklashRate += 0.2;
+        game.backlash += currentBacklashRate;
+
+        updateGlobeColors();
+        
+        let currentBacklashLevel = Math.floor(game.backlash / 10);
+        if (currentBacklashLevel > game.lastBacklashLevel && currentBacklashLevel > 0 && game.backlash < 100) {
+            game.lastBacklashLevel = currentBacklashLevel; 
+            let story = backlashStories[game.storyIndex % backlashStories.length]; game.storyIndex++;
+            game.sdg = Math.max(0, game.sdg - 10);
+            showEvent("🚨 財團破壞事件：" + story.title, story.desc + "<br><br><b>嚴重影響：直接扣除 10 點 SDG 達成率！</b>", "var(--red)"); updateUI();
+        }
+        
+        if (game.sdg >= game.nextMilestone && game.nextMilestone <= 50) { triggerQuiz(); }
+
+        if (game.phase === 1 && game.sdg >= 30) {
+            game.phase = 2; game.backlashRate = 0.2; updatePhaseText();
+            showEvent("大財團的反撲！", "您的影響力已經威脅到跨國財團。<br><br>他們已啟動<b>【假新聞戰】</b>，『財團反撲進度』將自動上升。<br>👉 <b>警告：反撲進度每跨越一個 10% 的倍數，財團就會發動破壞，直接扣除 10 點 SDG 達成率！</b>千萬不要讓它狂飆！", "var(--yellow)");
+        }
+        if (game.phase === 2 && game.sdg >= 70) {
+            game.phase = 3; game.doomRate = 0.015; game.backlashRate = 0.8; updatePhaseText();
+            showEvent("🔥 最終決戰：財團的終極反撲", "地球接近氣候臨界點，大財團正動用一切資源試圖做最後的瘋狂反撲！<br><br><b>【財團反撲進度】將極速狂飆！</b><br>請利用您龐大的「IP獲取倍率」，瘋狂點擊氣泡，並死守防線！", "var(--red)");
+        }
+
+        updateUI();
+
+        // 🌟 結局觸發結算頁面
+        if(game.sdg >= 100 && !game.isPaused) { 
+            game.isGameOver = true;
+            showSummaryPage(true); // 顯示勝出結算頁
+        } 
+        else if (game.doom >= 2.0 && !game.isPaused) { 
+            game.isGameOver = true;
+            showSummaryPage(false); // 顯示失敗結算頁 (升溫)
+        } 
+        else if (game.backlash >= 100 && !game.isPaused) { 
+            game.isGameOver = true;
+            showSummaryPage(false); // 顯示失敗結算頁 (封殺)
+        }
+    }, 1000);
+
+    setInterval(spawnBubble, 1500);
+</script>
+</body>
+</html>
