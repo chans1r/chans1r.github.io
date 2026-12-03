@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>轉動 3D 地球 — 地球表面探索遊戲</title>
+  <style>
+    :root {
+      --bg-deep: #040811;
+      --bg-panel: #0b1222;
+      --bg-card: #111a2e;
+      --bg-card-hover: #17233d;
+      --border: rgba(148, 163, 184, 0.24);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --blue-bright: #3b82f6;
+      --green-bright: #22c55e;
+      --white-swatch: #f8fafc;
+      --yellow: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-deep);
+    }
+
+    /* 左側 3D 地球區域 */
+    .stage-pane {
+      position: relative;
+      flex: 1 1 62%;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: max(14px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    }
+
+    #starCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(18px, env(safe-area-inset-left));
+      z-index: 10;
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top));
+      right: 18px;
+      z-index: 10;
+    }
+
+    .hud-bottom-left {
+      position: absolute;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: max(18px, env(safe-area-inset-left));
+      z-index: 10;
+    }
+
+    .hud-bottom-right {
+      position: absolute;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      right: 18px;
+      z-index: 10;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(11, 18, 32, 0.94);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .counter-pill {
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+      padding: 10px 20px;
+    }
+
+    .live-color-pill {
+      font-size: 22px;
+      padding: 10px 18px;
+      min-width: 128px;
+      justify-content: center;
+    }
+
+    .status-pill {
+      font-size: 16px;
+      color: #cbd5e1;
+      padding: 10px 16px;
+      border-radius: 12px;
+    }
+
+    .spin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .spin-btn.spinning,
+    .spin-btn:disabled {
+      background: rgba(15, 23, 42, 0.92);
+      border-color: var(--border);
+      color: #64748b;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .spin-icon {
+      display: inline-block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .spin-btn.spinning .spin-icon {
+      animation: rotateIcon 0.9s linear infinite;
+    }
+
+    @keyframes rotateIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 3D 地球舞台 */
+    .globe-wrap {
+      position: relative;
+      width: min(76vh, 92%);
+      aspect-ratio: 1 / 1;
+      max-width: 650px;
+      max-height: 650px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+      z-index: 2;
+    }
+
+    .globe-wrap:active {
+      cursor: grabbing;
+    }
+
+    #globeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* 準星設計 */
+    .reticle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 84px;
+      height: 84px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 5;
+      transition: transform 0.2s ease;
+    }
+
+    .reticle.spinning {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .reticle-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.32), inset 0 0 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .reticle-tick {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
+    }
+    .reticle-tick.top    { width: 3.5px; height: 14px; left: 50%; top: -6px; transform: translateX(-50%); }
+    .reticle-tick.bottom { width: 3.5px; height: 14px; left: 50%; bottom: -6px; transform: translateX(-50%); }
+    .reticle-tick.left   { height: 3.5px; width: 14px; top: 50%; left: -6px; transform: translateY(-50%); }
+    .reticle-tick.right  { height: 3.5px; width: 14px; top: 50%; right: -6px; transform: translateY(-50%); }
+
+    .reticle-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2.5px solid #09111f;
+      background: var(--blue-bright);
+    }
+
+    /* 色塊圖示 */
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: inline-block;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+    .swatch.sm { width: 14px; height: 14px; border-radius: 4px; }
+    .swatch.lg { width: 22px; height: 22px; border-radius: 6px; }
+    .swatch-blue   { background: var(--blue-bright); }
+    .swatch-green  { background: var(--green-bright); }
+    .swatch-white  { background: var(--white-swatch); }
+    .swatch-yellow { background: var(--yellow); }
+
+    /* 右側紀錄欄 */
+    .sidebar {
+      flex: 0 0 38%;
+      max-width: 440px;
+      min-width: 310px;
+      height: 100%;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 18px;
+      gap: 12px;
+      z-index: 12;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sidebar-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .sidebar-title .sub-count {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 40px;
+      min-width: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active:not(:disabled) {
+      background: var(--bg-card-hover);
+      transform: scale(0.96);
+    }
+
+    .icon-btn.locked-badge {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.35);
+      background: rgba(22, 163, 74, 0.14);
+      cursor: default;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #172033;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .mini-seg {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+    .mini-seg.blue   { background: var(--blue-bright); }
+    .mini-seg.green  { background: var(--green-bright); }
+    .mini-seg.white  { background: var(--white-swatch); }
+    .mini-seg.yellow { background: var(--yellow); }
+
+    .review-hint {
+      display: none;
+      font-size: 13px;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 7px 12px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .review-hint.show {
+      display: block;
+    }
+
+    .records-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: minmax(34px, 1fr);
+      gap: 7px 9px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .record-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: rgba(17, 26, 46, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .record-item.filled {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .record-item.filled:active {
+      transform: scale(0.97);
+    }
+
+    .record-item.active-review {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.12);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.3);
+    }
+
+    .record-idx {
+      min-width: 24px;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-item.filled .record-idx {
+      color: #94a3b8;
+    }
+
+    .record-val {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* 結算彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 18, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 660px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: #0d1526;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 22px;
+      padding: 24px 26px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .summary-bar {
+      width: 100%;
+      height: 30px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #1a243a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .summary-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: width 0.4s ease;
+    }
+    .summary-seg.blue   { background: var(--blue-bright); color: #06132b; }
+    .summary-seg.green  { background: var(--green-bright); color: #052210; }
+    .summary-seg.white  { background: var(--white-swatch); color: #0f172a; }
+    .summary-seg.yellow { background: var(--yellow); color: #261a02; }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+
+    .modal-stat-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #101a2e;
+      border: 1px solid var(--border);
+    }
+
+    .modal-stat-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .modal-stat-right {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-stat-right span {
+      font-size: 17px;
+      font-weight: 700;
+      margin-left: 4px;
+      color: #cbd5e1;
+    }
+
+    .quiz-box {
+      background: #0f182b;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .quiz-box.hidden-step {
+      display: none;
+    }
+
+    .quiz-box.reveal-step {
+      display: flex;
+      animation: slideReveal 0.3s ease;
+    }
+
+    @keyframes slideReveal {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quiz-q {
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quiz-badge {
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .quiz-badge.correct {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .quiz-badge.wrong {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #121d33;
+      color: var(--text-main);
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quiz-opt:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .quiz-opt.correct {
+      background: rgba(22, 163, 74, 0.24);
+      border-color: #22c55e;
+      color: #dcfce7;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(220, 38, 38, 0.22);
+      border-color: #ef4444;
+      animation: shake 0.32s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .quiz-feedback {
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 18px;
+      color: #94a3b8;
+    }
+    .quiz-feedback.ok { color: #4ade80; }
+    .quiz-feedback.err { color: #fca5a5; }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .footer-hint {
+      font-size: 15px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .finish-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #162033;
+      color: #64748b;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: not-allowed;
+      transition: all 0.2s ease;
+    }
+
+    .finish-btn.unlocked {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border-color: rgba(134, 239, 172, 0.6);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+    }
+
+    .finish-btn.unlocked:active {
+      transform: scale(0.96);
+    }
+
+    /* 直向 iPad 版型自動調整 */
+    @media (max-aspect-ratio: 1 / 1) {
+      .app {
+        flex-direction: column;
+      }
+      .stage-pane {
+        flex: 1 1 54%;
+        padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+      }
+      .globe-wrap {
+        width: min(44vh, 80vw);
+      }
+      .sidebar {
+        flex: 0 0 46%;
+        max-width: none;
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding: 12px 16px max(14px, env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 左側 3D 地球區域 -->
+    <main class="stage-pane">
+      <canvas id="starCanvas"></canvas>
+
+      <div class="hud-top-left">
+        <div class="pill counter-pill" id="turnBadge">第 0 / 20 次</div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="pill live-color-pill" id="liveColorBadge">
+          <span class="swatch swatch-blue" id="liveColorSwatch"></span>
+          <span id="liveColorName">藍色</span>
+        </div>
+      </div>
+
+      <div class="globe-wrap" id="globeWrap" aria-label="可滑動轉動的 3D 地球">
+        <canvas id="globeCanvas"></canvas>
+        <div class="reticle" id="reticle">
+          <div class="reticle-ring"></div>
+          <div class="reticle-tick top"></div>
+          <div class="reticle-tick bottom"></div>
+          <div class="reticle-tick left"></div>
+          <div class="reticle-tick right"></div>
+          <div class="reticle-dot" id="reticleDot"></div>
+        </div>
+      </div>
+
+      <div class="hud-bottom-left">
+        <div class="pill status-pill" id="statusPill">用手指撥動地球或按「隨機方向轉動」</div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <button class="spin-btn" id="spinBtn" type="button">
+          <span class="spin-icon">↻</span>
+          <span id="spinBtnText">隨機方向轉動</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 右側紀錄欄 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <span>紀錄</span>
+          <span class="sub-count" id="sidebarCount">0/20</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="切換音效">🔊</button>
+          <button class="icon-btn" id="resetBtn" type="button">↻ 重玩</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label"><span class="swatch swatch-blue"></span>藍色</div>
+          <div class="stat-num" id="countBlue">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="swatch swatch-green"></span>綠色</div>
+          <div class="stat-num" id="countGreen">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="swatch swatch-white"></span>白色</div>
+          <div class="stat-num" id="countWhite">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="swatch swatch-yellow"></span>黃色</div>
+          <div class="stat-num" id="countYellow">0</div>
+        </div>
+      </div>
+
+      <div class="mini-bar-track" aria-hidden="true">
+        <div class="mini-seg blue" id="miniBlue" style="width:0%"></div>
+        <div class="mini-seg green" id="miniGreen" style="width:0%"></div>
+        <div class="mini-seg white" id="miniWhite" style="width:0%"></div>
+        <div class="mini-seg yellow" id="miniYellow" style="width:0%"></div>
+      </div>
+
+      <div class="review-hint" id="reviewHint">已完成！可點擊下方任意紀錄回顧位置，或滑動地球觀察</div>
+
+      <div class="records-grid" id="recordsGrid"></div>
+    </aside>
+  </div>
+
+  <!-- 完成 20 次結算問答視窗 -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">轉完 20 次啦！答答看小問題</h2>
+
+      <div class="summary-bar" id="modalSummaryBar"></div>
+
+      <div class="modal-stats">
+        <div class="modal-stat-box">
+          <div class="modal-stat-left"><span class="swatch lg swatch-blue"></span>藍色</div>
+          <div class="modal-stat-right"><strong id="mCountBlue">0</strong><span>次</span></div>
+        </div>
+        <div class="modal-stat-box">
+          <div class="modal-stat-left"><span class="swatch lg swatch-green"></span>綠色</div>
+          <div class="modal-stat-right"><strong id="mCountGreen">0</strong><span>次</span></div>
+        </div>
+        <div class="modal-stat-box">
+          <div class="modal-stat-left"><span class="swatch lg swatch-white"></span>白色</div>
+          <div class="modal-stat-right"><strong id="mCountWhite">0</strong><span>次</span></div>
+        </div>
+        <div class="modal-stat-box">
+          <div class="modal-stat-left"><span class="swatch lg swatch-yellow"></span>黃色</div>
+          <div class="modal-stat-right"><strong id="mCountYellow">0</strong><span>次</span></div>
+        </div>
+      </div>
+
+      <!-- 問題 1：哪種顏色最多 -->
+      <div class="quiz-box" id="q1Box">
+        <div class="quiz-q">
+          <span>1. 哪種顏色最多？</span>
+          <span class="quiz-badge" id="q1Badge"></span>
+        </div>
+        <div class="quiz-options" id="q1Options">
+          <button class="quiz-opt" type="button" data-q1="blue"><span class="swatch swatch-blue"></span>藍色</button>
+          <button class="quiz-opt" type="button" data-q1="green"><span class="swatch swatch-green"></span>綠色</button>
+          <button class="quiz-opt" type="button" data-q1="white"><span class="swatch swatch-white"></span>白色</button>
+          <button class="quiz-opt" type="button" data-q1="yellow"><span class="swatch swatch-yellow"></span>黃色</button>
+        </div>
+        <div class="quiz-feedback" id="q1Feedback"></div>
+      </div>
+
+      <!-- 問題 2：答對第 1 題後才出現，選項只保留「海洋」、「陸地」 -->
+      <div class="quiz-box hidden-step" id="q2Box">
+        <div class="quiz-q">
+          <span>2. 該顏色代表地球上的甚麼？</span>
+          <span class="quiz-badge" id="q2Badge"></span>
+        </div>
+        <div class="quiz-options" id="q2Options">
+          <button class="quiz-opt" type="button" data-q2="ocean">🌊 海洋</button>
+          <button class="quiz-opt" type="button" data-q2="land">陸地</button>
+        </div>
+        <div class="quiz-feedback" id="q2Feedback"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="footer-hint" id="footerHint">先答完兩題，就可以按「完成」</div>
+        <button class="finish-btn" id="finishBtn" type="button" disabled>
+          <span id="finishIcon">🔒</span>
+          <span>完成</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TOTAL_TURNS = 20;
+      const MIN_BLUE_TARGET = 13; // 嚴格：只有當結果會低於 13 次才觸發介入
+
+      const COLOR_META = {
+        blue:   { name: "藍色", hex: "#3b82f6", swatchClass: "swatch-blue",   category: "ocean", fact: "地球表面大部份都被海洋覆蓋，所以地破大部分都是藍色的！" },
+        green:  { name: "綠色", hex: "#22c55e", swatchClass: "swatch-green",  category: "land",  fact: "綠色代表地球陸地上的森林與草地。" },
+        white:  { name: "白色", hex: "#f8fafc", swatchClass: "swatch-white",  category: "land",  fact: "白色代表南北極及高山陸地上的冰雪。" },
+        yellow: { name: "黃色", hex: "#eab308", swatchClass: "swatch-yellow", category: "land",  fact: "黃色代表陸地上的沙漠與乾旱地區。" }
+      };
+
+      /* ========================
+         1. Web Audio 音效
+         ======================== */
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.12, type = "sine", gainVal = 0.08, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playSpinStartSound() {
+        playTone(392, 0.09, "sine", 0.06, 0);
+        playTone(523.25, 0.11, "sine", 0.05, 0.06);
+      }
+
+      function playLandSound(color) {
+        const map = { blue: 523.25, green: 659.25, white: 783.99, yellow: 587.33 };
+        playTone(map[color] || 523.25, 0.18, "triangle", 0.1);
+      }
+
+      function playCorrectSound() {
+        playTone(523.25, 0.12, "triangle", 0.09, 0);
+        playTone(659.25, 0.14, "triangle", 0.09, 0.09);
+        playTone(783.99, 0.22, "triangle", 0.1, 0.18);
+      }
+
+      function playWrongSound() {
+        playTone(220, 0.16, "sawtooth", 0.05, 0);
+        playTone(180, 0.2, "sawtooth", 0.05, 0.1);
+      }
+
+      function playCompleteFanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, 0.28, "triangle", 0.09, idx * 0.09);
+        });
+      }
+
+      /* ========================
+         2. 靜態多色星空背景
+         ======================== */
+      const starCanvas = document.getElementById("starCanvas");
+      const starCtx = starCanvas.getContext("2d");
+      const stars = Array.from({ length: 520 }, () => {
+        const b = 0.45 + Math.random() * 0.55;
+        const tint = Math.random();
+        let rgb = "240,245,255";
+        if (tint < 0.25) rgb = "255,235,204";
+        else if (tint < 0.55) rgb = "199,224,255";
+        return {
+          x: Math.random(),
+          y: Math.random(),
+          r: Math.random() * 1.3 + 0.35,
+          a: b * 0.85,
+          rgb
+        };
+      });
+
+      function drawStarsOnce() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = starCanvas.clientWidth;
+        const h = starCanvas.clientHeight;
+        starCanvas.width = w * dpr;
+        starCanvas.height = h * dpr;
+        starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        starCtx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          starCtx.fillStyle = `rgba(${s.rgb},${s.a})`;
+          starCtx.beginPath();
+          starCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          starCtx.fill();
+        }
+      }
+
+      /* ========================
+         3. 去角化自然海岸線 + 真實島鏈 + 淺海暈光 + 柔和自然紋理
+         ======================== */
+      const MAP_W = 2048;
+      const MAP_H = 1024;
+
+      const visualCanvas = document.createElement("canvas");
+      visualCanvas.width = MAP_W;
+      visualCanvas.height = MAP_H;
+      const vCtx = visualCanvas.getContext("2d");
+
+      const logicCanvas = document.createElement("canvas");
+      logicCanvas.width = MAP_W;
+      logicCanvas.height = MAP_H;
+      const lCtx = logicCanvas.getContext("2d", { willReadFrequently: true });
+
+      const bumpCanvas = document.createElement("canvas");
+      bumpCanvas.width = MAP_W;
+      bumpCanvas.height = MAP_H;
+      const bCtx = bumpCanvas.getContext("2d");
+
+      const CLOUD_W = 512;
+      const CLOUD_H = 256;
+      const cloudsCanvas = document.createElement("canvas");
+      cloudsCanvas.width = CLOUD_W;
+      cloudsCanvas.height = CLOUD_H;
+      const cCtx = cloudsCanvas.getContext("2d");
+
+      function smoothPolygonChaikin(pts, iterations = 2, organicAmp = 0) {
+        let cur = pts.slice();
+        const resampled = [];
+        for (let i = 0; i < cur.length; i++) {
+          const a = cur[i];
+          const b = cur[(i + 1) % cur.length];
+          resampled.push(a);
+          const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (dist > 3.0 && dist < 45) {
+            const steps = Math.ceil(dist / 2.2);
+            for (let s = 1; s < steps; s++) {
+              const t = s / steps;
+              resampled.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+            }
+          }
+        }
+        cur = resampled;
+
+        for (let it = 0; it < iterations; it++) {
+          const next = [];
+          for (let i = 0; i < cur.length; i++) {
+            const p0 = cur[i];
+            const p1 = cur[(i + 1) % cur.length];
+            if (Math.abs(p1[0] - p0[0]) > 180) {
+              next.push(p0);
+              continue;
+            }
+            next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+            next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
+          }
+          cur = next;
+        }
+
+        if (organicAmp > 0) {
+          cur = cur.map(([lon, lat]) => {
+            if (Math.abs(lat) > 85 || Math.abs(lon) > 179.2) return [lon, lat];
+            const w1 = Math.sin(lon * 0.65 + lat * 0.85) * 0.55 + Math.cos(lon * 1.45 - lat * 1.15) * 0.45;
+            const w2 = Math.cos(lon * 0.8 - lat * 0.6) * 0.55 + Math.sin(lon * 1.6 + lat * 1.35) * 0.45;
+            return [lon + w1 * organicAmp, lat + w2 * organicAmp * 0.75];
+          });
+        }
+        return cur;
+      }
+
+      const RAW_CONTINENTS = [
+        [
+          [-168.1, 65.6], [-164.5, 66.2], [-166.2, 68.1], [-163.0, 70.1], [-156.5, 71.3], [-151.0, 70.5],
+          [-141.0, 69.6], [-134.0, 69.5], [-128.0, 70.4], [-122.0, 69.5], [-115.0, 68.8], [-105.0, 68.0],
+          [-95.5, 69.8], [-90.0, 69.2], [-84.5, 69.8], [-81.5, 66.8], [-86.0, 64.5], [-92.0, 63.0],
+          [-94.8, 60.0], [-92.5, 57.2], [-87.0, 55.2], [-82.3, 55.0], [-79.2, 51.3], [-78.8, 53.6],
+          [-78.5, 58.6], [-77.5, 62.4], [-72.0, 61.8], [-69.5, 59.0], [-65.2, 60.4], [-63.5, 58.2],
+          [-59.8, 55.2], [-55.6, 52.1], [-57.0, 51.2], [-62.0, 50.2], [-67.0, 49.0], [-64.2, 48.0],
+          [-64.5, 46.2], [-61.5, 45.6], [-60.0, 46.5], [-64.0, 44.5], [-66.2, 43.5], [-65.8, 44.8],
+          [-67.1, 45.0], [-70.2, 43.6], [-70.0, 41.7], [-72.0, 41.3], [-74.0, 40.5], [-75.0, 38.8],
+          [-76.0, 36.9], [-75.5, 35.2], [-78.0, 33.9], [-81.1, 32.0], [-81.4, 30.2], [-80.1, 26.8],
+          [-80.3, 25.1], [-81.8, 26.2], [-82.7, 27.9], [-84.0, 30.0], [-86.8, 30.4], [-89.1, 29.0],
+          [-91.5, 29.6], [-94.8, 29.2], [-97.2, 27.6], [-97.3, 25.9], [-97.6, 22.2], [-96.1, 19.2],
+          [-94.4, 18.1], [-92.0, 18.5], [-90.5, 19.8], [-90.4, 21.2], [-87.0, 21.5], [-86.9, 20.5],
+          [-87.6, 18.4], [-88.3, 15.8], [-86.0, 15.9], [-83.2, 15.0], [-83.7, 12.2], [-83.6, 10.9],
+          [-82.8, 9.8], [-81.0, 9.0], [-79.5, 9.2], [-77.4, 8.3], [-78.0, 7.2], [-80.5, 7.3],
+          [-82.9, 8.3], [-85.7, 10.4], [-87.6, 12.9], [-90.5, 13.9], [-92.3, 14.5], [-95.2, 16.1],
+          [-99.8, 16.8], [-104.4, 19.1], [-105.7, 20.4], [-106.5, 23.2], [-109.1, 25.6], [-112.5, 29.0],
+          [-114.8, 31.8], [-113.5, 29.5], [-111.5, 26.0], [-109.7, 23.0], [-111.8, 24.4], [-113.2, 26.8],
+          [-115.4, 28.0], [-116.6, 31.8], [-117.1, 32.5], [-120.6, 34.5], [-122.5, 37.8], [-124.3, 40.4],
+          [-124.5, 43.0], [-124.0, 46.2], [-124.7, 48.4], [-122.8, 49.0], [-126.5, 51.0], [-129.0, 53.0],
+          [-130.5, 54.8], [-134.0, 57.0], [-138.0, 59.1], [-144.0, 60.2], [-147.2, 60.9], [-149.8, 59.8],
+          [-151.7, 61.0], [-154.0, 58.6], [-158.0, 56.2], [-163.0, 54.8], [-165.0, 54.4], [-161.2, 56.2],
+          [-157.8, 58.6], [-161.8, 59.0], [-166.1, 61.8], [-164.5, 63.1], [-161.5, 63.8], [-165.5, 64.5]
+        ],
+        [
+          [-72.8, 77.6], [-68.0, 80.3], [-60.0, 82.0], [-45.0, 83.5], [-30.0, 83.5], [-18.0, 81.5],
+          [-17.2, 79.0], [-19.5, 75.5], [-21.5, 70.4], [-27.5, 68.5], [-35.5, 65.6], [-43.5, 60.0],
+          [-48.0, 60.9], [-51.7, 64.2], [-53.6, 67.8], [-51.2, 70.2], [-56.0, 72.8], [-58.5, 75.6], [-67.5, 76.6]
+        ],
+        [
+          [-77.4, 8.3], [-75.5, 10.8], [-71.8, 12.2], [-71.5, 10.5], [-70.2, 11.9], [-66.5, 10.5],
+          [-61.9, 10.7], [-58.2, 7.6], [-52.0, 4.5], [-49.8, 1.3], [-48.2, -0.6], [-43.2, -2.5],
+          [-38.4, -3.7], [-35.2, -5.8], [-34.8, -8.1], [-38.5, -13.0], [-39.6, -18.2], [-41.0, -22.0],
+          [-44.5, -23.1], [-48.6, -26.5], [-51.0, -31.2], [-53.4, -34.0], [-55.8, -34.9], [-58.2, -34.4],
+          [-56.8, -37.2], [-62.0, -39.0], [-64.8, -42.5], [-64.0, -42.6], [-65.3, -44.8], [-67.6, -46.0],
+          [-66.0, -48.2], [-68.6, -51.9], [-66.5, -54.8], [-70.2, -55.4], [-73.8, -53.6], [-75.6, -48.0],
+          [-74.2, -43.2], [-73.5, -38.0], [-71.6, -33.0], [-71.5, -29.0], [-70.5, -23.0], [-70.3, -18.4],
+          [-74.8, -15.4], [-77.5, -12.0], [-81.3, -4.7], [-79.9, -2.5], [-81.0, -1.3], [-78.8, 2.2],
+          [-77.4, 5.2]
+        ],
+        [
+          [-9.3, 37.0], [-9.5, 38.8], [-8.9, 42.9], [-4.0, 43.4], [-1.5, 43.4], [-2.5, 47.0],
+          [-4.8, 48.4], [0.0, 49.5], [2.4, 51.0], [4.9, 53.2], [8.5, 53.9], [8.1, 57.0],
+          [10.6, 57.7], [10.0, 55.0], [12.5, 55.6], [14.0, 54.0], [19.0, 54.4], [21.0, 56.0],
+          [24.0, 57.0], [22.0, 58.8], [28.0, 60.1], [21.5, 61.5], [24.5, 65.8], [18.0, 63.0],
+          [17.0, 60.0], [18.5, 59.0], [16.0, 56.2], [13.0, 55.4], [11.8, 57.8], [10.5, 59.8],
+          [5.5, 59.0], [5.0, 61.6], [10.0, 64.5], [15.0, 68.5], [21.0, 70.5], [28.0, 71.1],
+          [31.0, 70.0], [38.0, 68.5], [40.0, 66.0], [34.0, 65.5], [37.0, 64.0], [40.0, 64.6],
+          [44.0, 66.2], [44.0, 68.5], [52.0, 68.5], [60.0, 69.8], [67.0, 71.5], [72.0, 72.8],
+          [74.0, 69.5], [77.0, 72.5], [84.0, 73.5], [92.0, 75.8], [104.2, 77.7], [113.0, 74.5],
+          [126.0, 73.5], [138.0, 72.5], [154.0, 71.0], [168.0, 70.0], [179.5, 66.8], [178.0, 64.5],
+          [171.0, 65.5], [166.0, 61.0], [162.0, 59.5], [163.0, 55.0], [156.8, 51.0], [155.8, 56.0],
+          [159.0, 61.0], [150.0, 59.5], [140.0, 56.0], [136.5, 54.0], [141.3, 53.0], [138.0, 47.0],
+          [135.5, 44.5], [131.0, 42.8], [129.0, 40.0], [129.3, 35.1], [126.5, 34.5], [126.2, 37.5],
+          [124.2, 39.8], [121.2, 38.8], [122.2, 40.7], [118.0, 39.0], [122.6, 37.4], [120.0, 35.6],
+          [122.0, 31.0], [121.8, 28.0], [119.5, 25.0], [114.2, 22.3], [109.5, 21.4], [107.0, 20.8],
+          [109.2, 13.0], [107.0, 10.3], [104.8, 8.6], [103.5, 10.5], [100.3, 13.4], [100.0, 10.0],
+          [102.5, 5.5], [104.2, 1.4], [102.0, 2.2], [99.0, 7.0], [98.3, 10.5], [96.5, 16.5],
+          [94.3, 16.0], [93.0, 19.5], [91.0, 22.5], [88.0, 21.6], [85.0, 19.5], [80.3, 13.0],
+          [79.8, 10.0], [77.5, 8.1], [75.0, 12.0], [72.8, 19.0], [72.3, 21.5], [69.0, 22.5],
+          [67.0, 24.8], [62.0, 25.1], [57.0, 25.5], [56.3, 26.8], [52.0, 24.5], [51.0, 26.0],
+          [49.0, 29.8], [50.5, 29.5], [56.5, 26.8], [59.8, 22.6], [56.0, 18.5], [51.0, 15.0],
+          [44.5, 12.7], [43.4, 12.7], [41.0, 17.0], [38.0, 22.0], [34.5, 28.0], [32.6, 29.9],
+          [34.2, 31.3], [35.8, 34.5], [36.0, 36.8], [30.0, 36.4], [27.0, 37.0], [26.2, 39.8],
+          [29.0, 41.2], [35.0, 42.0], [41.5, 41.6], [38.0, 44.5], [36.5, 45.3], [34.0, 44.4],
+          [32.0, 46.2], [29.0, 45.0], [27.5, 42.0], [29.0, 41.0], [26.0, 40.5], [23.8, 39.5],
+          [24.0, 37.8], [22.5, 36.5], [20.5, 39.0], [19.4, 41.0], [15.5, 44.0], [13.7, 45.6],
+          [12.4, 44.5], [16.0, 41.5], [18.4, 40.1], [16.5, 39.0], [15.6, 38.0], [13.5, 41.2],
+          [10.5, 43.5], [8.8, 44.4], [5.0, 43.3], [3.2, 42.4], [0.0, 39.0], [-1.5, 37.5],
+          [-5.4, 36.0], [-6.5, 37.0]
+        ],
+        [
+          [-5.8, 35.9], [-2.0, 35.2], [4.0, 36.8], [10.0, 37.3], [11.2, 36.8], [10.5, 33.8],
+          [15.0, 32.5], [20.0, 31.0], [25.0, 31.6], [32.5, 31.3], [32.7, 29.9], [34.8, 27.0],
+          [38.0, 21.5], [41.0, 15.5], [43.4, 12.6], [49.0, 11.5], [51.4, 11.9], [49.5, 7.0],
+          [45.0, 2.0], [41.5, -1.5], [40.2, -5.0], [40.6, -11.0], [35.5, -18.0], [35.3, -23.8],
+          [32.9, -26.0], [31.0, -30.0], [27.0, -33.5], [20.0, -34.8], [18.4, -34.0], [16.5, -28.5],
+          [14.5, -22.0], [11.8, -17.0], [13.2, -9.0], [12.3, -6.0], [9.4, 0.5], [9.6, 4.0],
+          [4.0, 4.3], [1.0, 6.1], [-4.0, 5.2], [-7.6, 4.4], [-11.0, 7.0], [-13.5, 9.5],
+          [-16.5, 12.5], [-17.5, 14.7], [-16.2, 20.0], [-17.0, 21.0], [-14.0, 25.5], [-10.0, 29.8],
+          [-7.5, 33.6]
+        ],
+        [
+          [114.1, -21.8], [116.5, -20.7], [119.5, -19.8], [122.2, -17.9], [124.5, -15.5],
+          [126.5, -13.9], [129.0, -14.8], [130.8, -12.4], [133.5, -11.8], [136.8, -12.2],
+          [135.8, -15.0], [138.0, -16.8], [140.5, -17.6], [141.7, -14.5], [142.5, -10.7],
+          [144.2, -14.2], [146.2, -18.2], [149.8, -21.5], [152.5, -25.2], [153.6, -28.2],
+          [152.8, -31.5], [151.3, -33.9], [149.9, -37.5], [147.0, -38.4], [144.8, -38.4],
+          [141.0, -38.2], [138.5, -35.4], [137.0, -34.0], [135.6, -34.9], [133.5, -32.6],
+          [131.5, -31.8], [127.0, -32.2], [123.5, -33.9], [118.0, -35.0], [115.1, -34.3],
+          [115.7, -31.8], [114.2, -28.0], [113.5, -25.8], [113.7, -23.5]
+        ],
+        [
+          [-180.0, -78.2], [-162.0, -78.1], [-145.0, -75.5], [-125.0, -74.2], [-102.0, -73.0],
+          [-82.0, -73.2], [-66.0, -65.0], [-60.0, -63.2], [-57.0, -64.2], [-61.0, -72.0], [-55.0, -76.0],
+          [-38.0, -77.8], [-22.0, -74.0], [-8.0, -70.5], [12.0, -70.0], [38.0, -68.5], [58.0, -67.2],
+          [72.0, -69.0], [85.0, -67.0], [108.0, -66.2], [138.0, -66.8], [164.0, -70.5], [170.0, -72.0],
+          [166.0, -77.5], [180.0, -78.2], [180.0, -90.0], [-180.0, -90.0]
+        ]
+      ];
+
+      const RAW_ISLANDS = [
+        [[-128.4, 50.9], [-125.0, 49.9], [-123.3, 48.4], [-125.7, 49.0], [-128.1, 50.5]],
+        [[-59.3, 47.6], [-56.0, 46.8], [-53.0, 46.7], [-53.0, 49.5], [-55.4, 51.6], [-59.0, 49.3]],
+        [[-85.5, 73.7], [-76.0, 72.8], [-67.5, 70.2], [-61.8, 66.5], [-66.5, 62.2], [-72.5, 62.1], [-78.0, 65.4], [-78.8, 69.5], [-85.2, 71.2]],
+        [[-118.2, 73.1], [-108.0, 73.2], [-100.8, 71.5], [-101.2, 69.0], [-114.8, 68.7], [-118.0, 71.0]],
+        [[-125.6, 74.3], [-118.2, 74.1], [-119.5, 71.6], [-125.4, 72.0]],
+        [[-88.0, 82.9], [-68.0, 83.2], [-61.5, 82.2], [-74.5, 76.8], [-88.2, 76.4]],
+        [[-96.2, 76.6], [-79.8, 76.0], [-80.2, 74.5], [-96.0, 74.5]],
+        [[-115.0, 76.4], [-105.0, 76.3], [-105.5, 74.8], [-115.2, 74.9]],
+        [[-84.9, 21.8], [-82.2, 23.2], [-78.0, 22.3], [-74.1, 20.2], [-75.5, 19.8], [-79.5, 21.3], [-83.5, 21.8]],
+        [[-74.5, 18.6], [-72.5, 19.9], [-68.3, 19.2], [-68.3, 18.2], [-71.5, 17.6], [-74.3, 18.2]],
+        [[-78.4, 18.3], [-76.2, 18.1], [-76.8, 17.7], [-78.1, 18.0]],
+        [[-67.2, 18.5], [-65.6, 18.4], [-65.8, 18.0], [-67.1, 18.0]],
+        [[-24.5, 65.5], [-21.0, 66.5], [-15.0, 66.3], [-13.5, 65.0], [-16.2, 63.8], [-22.7, 63.9], [-21.8, 64.9]],
+        [[-61.5, -51.3], [-57.8, -51.5], [-58.5, -52.3], [-61.2, -52.1]],
+        [[-5.6, 50.1], [-4.8, 51.4], [-3.0, 51.5], [-5.0, 52.0], [-3.0, 53.5], [-5.5, 55.5], [-6.0, 58.5], [-3.0, 58.6], [-2.0, 57.5], [-3.0, 56.0], [-1.0, 54.5], [1.7, 52.5], [1.4, 51.1], [-2.0, 50.6]],
+        [[-10.4, 51.5], [-10.0, 54.3], [-7.5, 55.3], [-5.5, 54.5], [-6.1, 52.2], [-8.5, 51.5]],
+        [[12.4, 37.8], [15.6, 38.2], [15.1, 36.7], [12.8, 37.4]],
+        [[8.2, 40.9], [9.7, 41.1], [9.6, 39.1], [8.4, 39.0]],
+        [[8.6, 42.8], [9.5, 43.0], [9.4, 41.4], [8.8, 41.6]],
+        [[23.5, 35.6], [26.3, 35.2], [26.0, 34.9], [23.6, 35.2]],
+        [[32.3, 35.1], [34.6, 35.7], [33.8, 34.8], [32.4, 34.7]],
+        [[12.0, 79.5], [24.0, 80.2], [22.0, 77.0], [14.0, 77.2]],
+        [[52.0, 71.5], [68.0, 77.0], [65.0, 76.8], [53.0, 70.6]],
+        [[92.0, 80.5], [105.0, 80.2], [103.0, 78.2], [94.0, 78.8]],
+        [[44.2, -25.6], [47.2, -25.0], [49.5, -16.0], [50.4, -15.3], [49.3, -11.9], [47.0, -14.5], [44.2, -18.0], [43.3, -23.0]],
+        [[80.0, 9.8], [81.8, 7.6], [80.6, 5.9], [79.7, 7.8]],
+        [[120.1, 22.0], [120.8, 21.9], [121.9, 25.1], [121.5, 25.3], [120.2, 23.8]],
+        [[108.6, 19.6], [111.0, 20.1], [110.5, 18.2], [109.1, 18.2]],
+        [[130.1, 31.1], [131.6, 31.8], [131.1, 33.9], [129.6, 33.4]],
+        [[132.4, 33.4], [134.7, 34.2], [134.1, 33.1], [132.5, 32.8]],
+        [[130.9, 34.0], [135.4, 34.6], [137.0, 36.8], [140.4, 41.4], [141.5, 40.5], [140.9, 36.0], [139.8, 35.1], [136.8, 34.4], [135.2, 33.5], [132.0, 34.1]],
+        [[139.8, 41.5], [141.9, 45.5], [145.6, 43.3], [143.2, 41.9], [140.8, 42.3]],
+        [[141.7, 54.4], [143.5, 53.5], [144.6, 49.2], [143.5, 46.8], [141.9, 46.0], [141.8, 51.0]],
+        [[119.8, 14.5], [122.4, 14.1], [124.1, 13.0], [122.3, 17.5], [121.1, 18.6], [119.9, 16.5]],
+        [[122.0, 6.9], [125.6, 9.8], [126.6, 7.3], [125.4, 5.6], [123.5, 6.8]],
+        [[95.3, 5.6], [99.8, 3.3], [104.5, -1.8], [105.9, -5.8], [103.5, -5.3], [98.0, 0.5]],
+        [[105.3, -6.1], [114.5, -7.8], [114.2, -8.7], [106.0, -7.3]],
+        [[108.9, 1.8], [117.5, 7.0], [119.2, 5.2], [117.8, -1.5], [115.8, -4.1], [111.5, -3.4], [109.2, -1.2]],
+        [[118.9, -5.5], [120.5, -1.2], [125.1, 1.7], [124.6, 0.5], [121.6, -1.0], [123.0, -4.6], [120.8, -3.5]],
+        [[130.8, -1.5], [134.5, -1.5], [137.0, -2.6], [141.0, -2.5], [147.0, -6.5], [150.8, -10.5], [147.2, -9.8], [143.0, -8.5], [138.5, -8.3], [134.0, -4.5]],
+        [[144.7, -40.7], [148.3, -40.8], [147.6, -43.5], [145.3, -43.1]],
+        [[172.7, -34.5], [176.2, -37.6], [178.5, -37.7], [175.3, -41.5], [174.0, -39.2], [174.4, -36.5]],
+        [[172.7, -40.5], [174.3, -41.7], [171.2, -44.8], [168.4, -46.6], [166.4, -46.1], [169.0, -43.8], [171.6, -41.8]]
+      ];
+
+      const ARCHIPELAGO_ISLANDS = [
+        [-155.5, 19.6, 0.72, 0.52], [-156.3, 20.8, 0.45, 0.28], [-157.9, 21.4, 0.36, 0.26], [-159.5, 22.0, 0.32, 0.24],
+        [165.4, -21.3, 1.45, 0.48], [167.2, -16.2, 0.42, 0.55], [168.3, -17.7, 0.36, 0.35],
+        [155.4, -6.2, 0.65, 0.45], [158.0, -8.2, 0.65, 0.40], [160.2, -9.6, 0.72, 0.38], [150.5, -5.6, 1.25, 0.42],
+        [177.9, -17.8, 0.78, 0.55], [179.3, -16.6, 0.52, 0.38],
+        [-172.3, -13.7, 0.48, 0.28], [-175.2, -21.1, 0.32, 0.28], [-149.4, -17.6, 0.42, 0.32],
+        [144.8, 13.5, 0.28, 0.32], [134.5, 7.5, 0.28, 0.34], [158.2, 6.9, 0.28, 0.25],
+        [127.9, 26.5, 0.38, 0.45], [129.4, 28.3, 0.28, 0.32],
+        [115.2, -8.4, 0.65, 0.32], [118.0, -8.6, 0.85, 0.34], [121.3, -8.6, 1.15, 0.34], [125.6, -8.8, 1.25, 0.40],
+        [127.8, 0.6, 0.65, 0.55], [129.5, -3.1, 0.85, 0.42],
+        [92.8, 12.2, 0.30, 1.10], [73.2, 3.2, 0.26, 0.65], [57.5, -20.2, 0.30, 0.28],
+        [53.9, 12.5, 0.52, 0.26], [-15.8, 28.1, 0.45, 0.32], [-24.0, 16.0, 0.38, 0.32], [-90.5, -0.5, 0.48, 0.40]
+      ];
+
+      const LAND_POLYGONS = [
+        ...RAW_CONTINENTS.map(p => smoothPolygonChaikin(p, 2, 0.22)),
+        ...RAW_ISLANDS.map(p => smoothPolygonChaikin(p, 2, 0.08))
+      ];
+
+      const INLAND_SEAS = [
+        [[49.5, 46.8], [53.5, 45.2], [54.2, 40.5], [53.8, 36.8], [49.5, 37.3], [48.6, 40.5], [47.5, 44.5]],
+        [[58.5, 46.5], [61.2, 46.4], [60.8, 43.8], [58.3, 44.0]],
+        [[-92.0, 46.8], [-88.0, 48.6], [-84.5, 46.5], [-82.5, 45.8], [-82.0, 43.2], [-86.0, 42.0], [-87.8, 44.5], [-91.5, 46.5]],
+        [[-83.2, 42.3], [-78.8, 42.9], [-76.3, 44.1], [-79.6, 43.5], [-82.8, 41.6]],
+        [[31.8, -0.5], [34.2, -0.5], [34.0, -2.9], [31.7, -2.5]],
+        [[103.8, 51.5], [108.5, 55.2], [109.8, 55.5], [105.5, 51.8]]
+      ].map(p => smoothPolygonChaikin(p, 2, 0.05));
+
+      const DESERT_POLYGONS = [
+        [[-16.8, 27.5], [-6.0, 31.8], [8.0, 33.2], [20.0, 30.8], [32.2, 30.0], [34.8, 22.0], [26.0, 15.6], [11.0, 15.2], [-6.0, 16.5], [-16.2, 20.5]],
+        [[42.0, 11.5], [51.0, 11.8], [49.2, 6.0], [43.5, 3.5], [41.5, 8.0]],
+        [[35.5, 32.0], [45.0, 33.8], [52.0, 29.5], [58.5, 23.0], [54.0, 16.5], [45.0, 14.5], [39.5, 20.5], [35.0, 28.5]],
+        [[51.5, 35.5], [61.0, 35.8], [66.0, 28.5], [58.0, 26.8], [51.5, 30.5]],
+        [[67.5, 28.5], [73.5, 29.5], [73.0, 24.5], [68.5, 24.5]],
+        [[54.5, 43.2], [67.0, 45.5], [70.0, 39.0], [56.5, 38.0]],
+        [[75.5, 40.5], [88.0, 42.2], [108.0, 44.0], [113.5, 41.5], [102.0, 38.0], [82.0, 37.0]],
+        [[116.5, -22.5], [125.0, -21.0], [133.5, -22.2], [137.5, -26.5], [134.5, -30.5], [123.5, -30.8], [116.8, -27.0]],
+        [[12.5, -26.5], [22.0, -28.5], [24.0, -21.0], [14.0, -18.5]],
+        [[-118.0, 41.0], [-112.0, 41.0], [-105.5, 34.5], [-103.5, 26.5], [-113.0, 27.0], [-117.0, 33.5]],
+        [[-70.5, -21.0], [-68.2, -21.0], [-66.5, -42.0], [-69.5, -47.0], [-71.5, -38.0]]
+      ].map(p => smoothPolygonChaikin(p, 3, 0.35));
+
+      const ICE_POLYGONS = [
+        [
+          [-180.0, -78.2], [-162.0, -78.1], [-145.0, -75.5], [-125.0, -74.2], [-102.0, -73.0],
+          [-82.0, -73.2], [-66.0, -65.0], [-60.0, -63.2], [-57.0, -64.2], [-61.0, -72.0], [-55.0, -76.0],
+          [-38.0, -77.8], [-22.0, -74.0], [-8.0, -70.5], [12.0, -70.0], [38.0, -68.5], [58.0, -67.2],
+          [72.0, -69.0], [85.0, -67.0], [108.0, -66.2], [138.0, -66.8], [164.0, -70.5], [170.0, -72.0],
+          [166.0, -77.5], [180.0, -78.2], [180.0, -90.0], [-180.0, -90.0]
+        ],
+        [
+          [-68.5, 77.5], [-58.0, 82.0], [-34.0, 82.8], [-20.0, 80.5], [-22.0, 72.5],
+          [-35.0, 68.0], [-44.0, 61.5], [-49.0, 64.8], [-51.8, 71.5]
+        ],
+        [[-88.0, 82.9], [-68.0, 83.2], [-61.5, 82.2], [-74.5, 76.8], [-88.2, 76.4]],
+        [[-82.0, 72.8], [-72.0, 71.0], [-66.0, 67.0], [-76.0, 67.0]],
+        [[12.0, 79.5], [24.0, 80.2], [22.0, 77.0], [14.0, 77.2]],
+        [[55.0, 74.0], [67.5, 76.8], [64.0, 76.6], [55.0, 73.2]],
+        [[92.0, 80.5], [105.0, 80.2], [103.0, 78.2], [94.0, 78.8]],
+        [[-20.5, 65.0], [-16.0, 65.0], [-16.0, 64.2], [-20.5, 64.2]],
+        [[72.5, 36.2], [85.0, 35.0], [96.0, 30.8], [92.0, 28.0], [80.0, 30.0], [72.0, 34.0]],
+        [[6.5, 46.5], [12.5, 47.0], [12.0, 46.2], [6.5, 45.6]],
+        [[-73.8, -46.5], [-72.8, -46.5], [-73.0, -51.5], [-74.0, -51.5]],
+        [[168.4, -45.2], [172.1, -42.5], [172.6, -42.8], [169.0, -45.6]]
+      ].map(p => smoothPolygonChaikin(p, 2, 0.14));
+
+      const MOUNTAIN_RIDGES = [
+        [[-145, 63], [-130, 58], [-118, 49], [-109, 40], [-102, 21]],
+        [[-74, 9], [-78, -2], [-70, -15], [-68, -28], [-71, -45]],
+        [[6, 46], [14, 47], [24, 46], [42, 42]],
+        [[72, 36], [80, 32], [90, 29], [99, 27]],
+        [[36, 12], [38, 6], [35, -3], [32, -16]],
+        [[168.8, -45.2], [172.2, -42.7]]
+      ];
+
+      function lonLatToXY(lon, lat) {
+        return [((lon + 180) / 360) * MAP_W, ((90 - lat) / 180) * MAP_H];
+      }
+
+      function drawPoly(ctx, pts) {
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          const [x, y] = lonLatToXY(pts[i][0], pts[i][1]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function drawArchipelagoIslands(ctx) {
+        for (const [lon, lat, rLon, rLat] of ARCHIPELAGO_ISLANDS) {
+          const [cx, cy] = lonLatToXY(lon, lat);
+          const rx = (rLon / 360) * MAP_W;
+          const ry = (rLat / 180) * MAP_H;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, Math.max(1.5, rx), Math.max(1.5, ry), -0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function buildNoiseField(w, h, baseFreqX, baseFreqY) {
+        const hash = (x, y) => {
+          const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+          return n - Math.floor(n);
+        };
+        const noise = (x, y, px) => {
+          const x0 = Math.floor(x), y0 = Math.floor(y);
+          const fx = x - x0, fy = y - y0;
+          const ux = fx * fx * (3 - 2 * fx);
+          const uy = fy * fy * (3 - 2 * fy);
+          const x0w = ((x0 % px) + px) % px;
+          const x1w = (x0w + 1) % px;
+          const a = hash(x0w, y0), b = hash(x1w, y0);
+          const c = hash(x0w, y0 + 1), d = hash(x1w, y0 + 1);
+          return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+        };
+        const out = new Float32Array(w * h);
+        for (let py = 0; py < h; py++) {
+          const v = py / h;
+          for (let px = 0; px < w; px++) {
+            const u = px / w;
+            let f = 0;
+            f += 0.52 * noise(u * baseFreqX, v * baseFreqY, baseFreqX);
+            f += 0.28 * noise(u * baseFreqX * 2, v * baseFreqY * 2, baseFreqX * 2);
+            f += 0.20 * noise(u * baseFreqX * 4, v * baseFreqY * 4, baseFreqX * 4);
+            out[py * w + px] = f;
+          }
+        }
+        return out;
+      }
+
+      function buildAllEarthAssets() {
+        // 1) 邏輯精準採樣畫布
+        lCtx.imageSmoothingEnabled = false;
+        lCtx.fillStyle = "#0000ff";
+        lCtx.fillRect(0, 0, MAP_W, MAP_H);
+        lCtx.fillStyle = "#00ff00";
+        for (const p of LAND_POLYGONS) { drawPoly(lCtx, p); lCtx.fill(); }
+        drawArchipelagoIslands(lCtx);
+
+        lCtx.save();
+        lCtx.beginPath();
+        for (const p of LAND_POLYGONS) {
+          for (let i = 0; i < p.length; i++) {
+            const [x, y] = lonLatToXY(p[i][0], p[i][1]);
+            if (i === 0) lCtx.moveTo(x, y);
+            else lCtx.lineTo(x, y);
+          }
+          lCtx.closePath();
+        }
+        lCtx.clip();
+        lCtx.fillStyle = "#ffff00";
+        for (const p of DESERT_POLYGONS) { drawPoly(lCtx, p); lCtx.fill(); }
+        lCtx.fillStyle = "#ffffff";
+        for (const p of ICE_POLYGONS) { drawPoly(lCtx, p); lCtx.fill(); }
+        lCtx.restore();
+
+        lCtx.fillStyle = "#0000ff";
+        for (const p of INLAND_SEAS) { drawPoly(lCtx, p); lCtx.fill(); }
+
+        // 2) 高象真美化視覺地圖
+        const NW = 512, NH = 256;
+        const oceanNoise = buildNoiseField(NW, NH, 8, 4);
+        const landNoise = buildNoiseField(NW, NH, 12, 6);
+
+        const oceanTile = document.createElement("canvas");
+        oceanTile.width = NW; oceanTile.height = NH;
+        const oCtx = oceanTile.getContext("2d");
+        const oImg = oCtx.createImageData(NW, NH);
+
+        const landTile = document.createElement("canvas");
+        landTile.width = NW; landTile.height = NH;
+        const ltCtx = landTile.getContext("2d");
+        const ltImg = ltCtx.createImageData(NW, NH);
+
+        for (let i = 0; i < NW * NH; i++) {
+          const on = oceanNoise[i];
+          const ln = landNoise[i];
+          const idx = i * 4;
+          oImg.data[idx]     = Math.round(72 + on * 34);
+          oImg.data[idx + 1] = Math.round(138 + on * 38);
+          oImg.data[idx + 2] = Math.round(228 + on * 22);
+          oImg.data[idx + 3] = 255;
+
+          ltImg.data[idx]     = Math.round(92 + ln * 46);
+          ltImg.data[idx + 1] = Math.round(174 + ln * 38);
+          ltImg.data[idx + 2] = Math.round(88 + ln * 24);
+          ltImg.data[idx + 3] = 255;
+        }
+        oCtx.putImageData(oImg, 0, 0);
+        ltCtx.putImageData(ltImg, 0, 0);
+
+        vCtx.imageSmoothingEnabled = true;
+        vCtx.drawImage(oceanTile, 0, 0, MAP_W, MAP_H);
+
+        vCtx.save();
+        vCtx.filter = "blur(8px)";
+        vCtx.strokeStyle = "rgba(150, 232, 255, 0.52)";
+        vCtx.lineJoin = "round";
+        vCtx.lineWidth = 14;
+        for (const p of LAND_POLYGONS) { drawPoly(vCtx, p); vCtx.stroke(); }
+        vCtx.fillStyle = "rgba(150, 232, 255, 0.52)";
+        for (const [lon, lat, rLon, rLat] of ARCHIPELAGO_ISLANDS) {
+          const [cx, cy] = lonLatToXY(lon, lat);
+          vCtx.beginPath();
+          vCtx.ellipse(cx, cy, Math.max(4, (rLon/360)*MAP_W + 4), Math.max(4, (rLat/180)*MAP_H + 4), -0.35, 0, Math.PI * 2);
+          vCtx.fill();
+        }
+        vCtx.restore();
+
+        vCtx.save();
+        vCtx.beginPath();
+        for (const p of LAND_POLYGONS) {
+          for (let i = 0; i < p.length; i++) {
+            const [x, y] = lonLatToXY(p[i][0], p[i][1]);
+            if (i === 0) vCtx.moveTo(x, y);
+            else vCtx.lineTo(x, y);
+          }
+          vCtx.closePath();
+        }
+        for (const [lon, lat, rLon, rLat] of ARCHIPELAGO_ISLANDS) {
+          const [cx, cy] = lonLatToXY(lon, lat);
+          vCtx.moveTo(cx + Math.max(1.5, (rLon/360)*MAP_W), cy);
+          vCtx.ellipse(cx, cy, Math.max(1.5, (rLon/360)*MAP_W), Math.max(1.5, (rLat/180)*MAP_H), -0.35, 0, Math.PI * 2);
+        }
+        vCtx.clip();
+
+        vCtx.drawImage(landTile, 0, 0, MAP_W, MAP_H);
+
+        vCtx.save();
+        vCtx.filter = "blur(13px)";
+        vCtx.fillStyle = "#edd074";
+        for (const p of DESERT_POLYGONS) { drawPoly(vCtx, p); vCtx.fill(); }
+        vCtx.restore();
+
+        vCtx.save();
+        vCtx.filter = "blur(6px)";
+        vCtx.fillStyle = "rgba(244, 212, 118, 0.72)";
+        for (const p of DESERT_POLYGONS) { drawPoly(vCtx, p); vCtx.fill(); }
+        vCtx.restore();
+
+        vCtx.save();
+        vCtx.filter = "blur(5px)";
+        vCtx.fillStyle = "#f8fafc";
+        for (const p of ICE_POLYGONS) { drawPoly(vCtx, p); vCtx.fill(); }
+        vCtx.restore();
+
+        vCtx.fillStyle = "#ffffff";
+        for (const p of ICE_POLYGONS) { drawPoly(vCtx, p); vCtx.fill(); }
+
+        vCtx.restore();
+
+        vCtx.save();
+        vCtx.beginPath();
+        for (const p of INLAND_SEAS) {
+          for (let i = 0; i < p.length; i++) {
+            const [x, y] = lonLatToXY(p[i][0], p[i][1]);
+            if (i === 0) vCtx.moveTo(x, y);
+            else vCtx.lineTo(x, y);
+          }
+          vCtx.closePath();
+        }
+        vCtx.clip();
+        vCtx.drawImage(oceanTile, 0, 0, MAP_W, MAP_H);
+        vCtx.restore();
+
+        // 3) 3D 地形浮雕 Bump Map
+        bCtx.fillStyle = "#181818";
+        bCtx.fillRect(0, 0, MAP_W, MAP_H);
+        bCtx.save();
+        bCtx.filter = "blur(3px)";
+        bCtx.fillStyle = "#686868";
+        for (const p of LAND_POLYGONS) { drawPoly(bCtx, p); bCtx.fill(); }
+        drawArchipelagoIslands(bCtx);
+        bCtx.fillStyle = "#181818";
+        for (const p of INLAND_SEAS) { drawPoly(bCtx, p); bCtx.fill(); }
+        bCtx.restore();
+
+        bCtx.save();
+        bCtx.filter = "blur(10px)";
+        bCtx.strokeStyle = "#dedede";
+        bCtx.lineCap = "round";
+        bCtx.lineJoin = "round";
+        bCtx.lineWidth = 22;
+        for (const ridge of MOUNTAIN_RIDGES) {
+          bCtx.beginPath();
+          for (let i = 0; i < ridge.length; i++) {
+            const [x, y] = lonLatToXY(ridge[i][0], ridge[i][1]);
+            if (i === 0) bCtx.moveTo(x, y);
+            else bCtx.lineTo(x, y);
+          }
+          bCtx.stroke();
+        }
+        bCtx.restore();
+
+        // 4) 輕透無縫 FBM 自然雲層
+        const cField = buildNoiseField(CLOUD_W, CLOUD_H, 8, 4);
+        const cImg = cCtx.createImageData(CLOUD_W, CLOUD_H);
+        for (let py = 0; py < CLOUD_H; py++) {
+          const latW = Math.sin((py / CLOUD_H) * Math.PI);
+          for (let px = 0; px < CLOUD_W; px++) {
+            const idx = py * CLOUD_W + px;
+            const val = Math.max(0, (cField[idx] - 0.57) * 2.2) * (0.4 + 0.6 * latW);
+            const p4 = idx * 4;
+            cImg.data[p4] = 255;
+            cImg.data[p4 + 1] = 255;
+            cImg.data[p4 + 2] = 255;
+            cImg.data[p4 + 3] = Math.min(255, Math.floor(val * 255));
+          }
+        }
+        cCtx.putImageData(cImg, 0, 0);
+      }
+
+      buildAllEarthAssets();
+      const logicPixels = lCtx.getImageData(0, 0, MAP_W, MAP_H).data;
+
+      /* ========================
+         4. 四元數數學（預配空間零 GC）
+         ======================== */
+      function quatMul(a, b) {
+        return [
+          a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
+          a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
+          a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3],
+          a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]
+        ];
+      }
+
+      function quatConj(q) {
+        return [-q[0], -q[1], -q[2], q[3]];
+      }
+
+      function quatNorm(q) {
+        const len = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+        return [q[0]/len, q[1]/len, q[2]/len, q[3]/len];
+      }
+
+      function quatFromAxisAngle(ax, ay, az, angle) {
+        const len = Math.hypot(ax, ay, az) || 1;
+        const s = Math.sin(angle * 0.5) / len;
+        return [ax * s, ay * s, az * s, Math.cos(angle * 0.5)];
+      }
+
+      const invRotMat = new Float32Array(9);
+      function fillInvMat3(q, out) {
+        const x = -q[0], y = -q[1], z = -q[2], w = q[3];
+        const xx = x*x, yy = y*y, zz = z*z;
+        const xy = x*y, xz = x*z, yz = y*z;
+        const wx = w*x, wy = w*y, wz = w*z;
+        out[0] = 1 - 2*(yy + zz); out[1] = 2*(xy + wz);     out[2] = 2*(xz - wy);
+        out[3] = 2*(xy - wz);     out[4] = 1 - 2*(xx + zz); out[5] = 2*(yz + wx);
+        out[6] = 2*(xz + wy);     out[7] = 2*(yz - wx);     out[8] = 1 - 2*(xx + yy);
+      }
+
+      function quatLookingAt(lonDeg, latDeg) {
+        const lon = lonDeg * Math.PI / 180;
+        const lat = latDeg * Math.PI / 180;
+        const qY = quatFromAxisAngle(0, 1, 0, -lon);
+        const qX = quatFromAxisAngle(1, 0, 0, lat);
+        return quatNorm(quatMul(qX, qY));
+      }
+
+      const tmpMat = new Float32Array(9);
+      function getCenterInfo(q) {
+        fillInvMat3(q, tmpMat);
+        const vx = tmpMat[6], vy = tmpMat[7], vz = tmpMat[8];
+        const lon = Math.atan2(vx, vz);
+        const lat = Math.asin(Math.max(-1, Math.min(1, vy)));
+        const u = lon / (2 * Math.PI) + 0.5;
+        const v = 0.5 - lat / Math.PI;
+        const px = Math.max(0, Math.min(MAP_W - 1, Math.floor(u * MAP_W)));
+        const py = Math.max(0, Math.min(MAP_H - 1, Math.floor(v * MAP_H)));
+        const idx = (py * MAP_W + px) * 4;
+        const r = logicPixels[idx], g = logicPixels[idx + 1], b = logicPixels[idx + 2];
+
+        let color = "blue";
+        if (r > 210 && g > 210 && b > 210) color = "white";
+        else if (r > 200 && g > 150 && b < 80) color = "yellow";
+        else if (g > 160 && r < 90 && b < 130) color = "green";
+        else color = "blue";
+
+        return {
+          color,
+          lonDeg: lon * 180 / Math.PI,
+          latDeg: lat * 180 / Math.PI
+        };
+      }
+
+      function quatSlerp(a, b, t) {
+        let dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+        let b2 = [...b];
+        if (dot < 0) {
+          dot = -dot;
+          b2 = [-b[0], -b[1], -b[2], -b[3]];
+        }
+        if (dot > 0.9995) {
+          return quatNorm([
+            a[0] + t*(b2[0] - a[0]),
+            a[1] + t*(b2[1] - a[1]),
+            a[2] + t*(b2[2] - a[2]),
+            a[3] + t*(b2[3] - a[3])
+          ]);
+        }
+        const theta0 = Math.acos(dot);
+        const theta = theta0 * t;
+        const sinTheta = Math.sin(theta);
+        const sinTheta0 = Math.sin(theta0);
+        const s0 = Math.cos(theta) - dot * sinTheta / sinTheta0;
+        const s1 = sinTheta / sinTheta0;
+        return [
+          s0*a[0] + s1*b2[0],
+          s0*a[1] + s1*b2[1],
+          s0*a[2] + s1*b2[2],
+          s0*a[3] + s1*b2[3]
+        ];
+      }
+
+      /* ========================
+         5. 平順加速並減速曲線
+         ======================== */
+      const CURVE_N = 256;
+      const accelDecelTable = new Float32Array(CURVE_N + 1);
+      (function buildCurve() {
+        const peakT = 0.2;
+        let sum = 0;
+        accelDecelTable[0] = 0;
+        for (let i = 1; i <= CURVE_N; i++) {
+          const t = (i - 0.5) / CURVE_N;
+          let v;
+          if (t <= peakT) {
+            v = 0.5 * (1 - Math.cos(Math.PI * t / peakT));
+          } else {
+            const d = (t - peakT) / (1 - peakT);
+            v = Math.pow(0.5 * (1 + Math.cos(Math.PI * d)), 1.45);
+          }
+          sum += v;
+          accelDecelTable[i] = sum;
+        }
+        for (let i = 1; i <= CURVE_N; i++) accelDecelTable[i] /= sum;
+      })();
+
+      function sampleAccelDecel(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        const f = t * CURVE_N;
+        const i0 = Math.floor(f);
+        const i1 = Math.min(i0 + 1, CURVE_N);
+        const frac = f - i0;
+        return accelDecelTable[i0] * (1 - frac) + accelDecelTable[i1] * frac;
+      }
+
+      /* ========================
+         6. WebGL 3D 地球著色器
+         ======================== */
+      const globeCanvas = document.getElementById("globeCanvas");
+      const gl = globeCanvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+
+      const vsSource = `
+        attribute vec2 aPos;
+        varying vec2 vPos;
+        void main() {
+          vPos = aPos;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const fsSource = `
+        precision highp float;
+        varying vec2 vPos;
+        uniform sampler2D uMap;
+        uniform sampler2D uBump;
+        uniform sampler2D uClouds;
+        uniform mat3 uInvRot;
+        uniform float uCloudOffset;
+        const float PI = 3.141592653589793;
+
+        void main() {
+          vec2 p = vPos / 0.925;
+          float r2 = dot(p, p);
+
+          vec3 sunDir = normalize(vec3(0.45, 0.34, 0.82));
+
+          if (r2 > 1.0) {
+            float d = sqrt(r2);
+            vec3 outNormal = normalize(vec3(p.x, p.y, 0.25));
+            float sunLit = smoothstep(-0.35, 0.75, dot(outNormal, sunDir));
+            float outerGlow = smoothstep(1.068, 0.994, d) * (0.14 + 0.28 * sunLit);
+            gl_FragColor = vec4(0.322, 0.714, 1.0, outerGlow);
+            return;
+          }
+
+          float z = sqrt(1.0 - r2);
+          vec3 viewNormal = vec3(p.x, p.y, z);
+          vec3 local = uInvRot * viewNormal;
+
+          float lon = atan(local.x, local.z);
+          float lat = asin(clamp(local.y, -1.0, 1.0));
+          vec2 uv = vec2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI);
+
+          vec3 baseCol = texture2D(uMap, uv).rgb;
+
+          float du = 1.0 / 2048.0;
+          float dv = 1.0 / 1024.0;
+          float hC = texture2D(uBump, uv).r;
+          float hL = texture2D(uBump, uv - vec2(du, 0.0)).r;
+          float hR = texture2D(uBump, uv + vec2(du, 0.0)).r;
+          float hD = texture2D(uBump, uv + vec2(0.0, dv)).r;
+          float hU = texture2D(uBump, uv - vec2(0.0, dv)).r;
+
+          vec3 up = abs(local.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+          vec3 tangentLon = normalize(cross(up, local));
+          vec3 tangentLat = normalize(cross(local, tangentLon));
+          vec3 bumpedLocal = normalize(local + tangentLon * ((hL - hR) * 1.25) + tangentLat * ((hD - hU) * 1.25));
+
+          vec3 bumpedView = vec3(
+            dot(vec3(uInvRot[0][0], uInvRot[0][1], uInvRot[0][2]), bumpedLocal),
+            dot(vec3(uInvRot[1][0], uInvRot[1][1], uInvRot[1][2]), bumpedLocal),
+            dot(vec3(uInvRot[2][0], uInvRot[2][1], uInvRot[2][2]), bumpedLocal)
+          );
+          bumpedView = normalize(mix(viewNormal, bumpedView, 0.85));
+
+          float hemi = 0.5 + 0.5 * bumpedView.y;
+          float keyDiff = max(dot(bumpedView, sunDir), 0.0);
+          float softTerm = smoothstep(-0.2, 0.9, dot(viewNormal, normalize(vec3(-0.35, 0.25, 0.9))));
+          float light = 0.78 + 0.07 * hemi + 0.14 * keyDiff + 0.09 * softTerm;
+
+          vec3 col = baseCol * min(light, 1.06);
+
+          float isOcean = 1.0 - smoothstep(0.12, 0.25, hC);
+          vec3 halfVec = normalize(sunDir + vec3(0.0, 0.0, 1.0));
+          float oceanSpec = pow(max(dot(viewNormal, halfVec), 0.0), 18.0) * 0.08 * isOcean;
+          col += vec3(0.85, 0.94, 1.0) * oceanSpec;
+
+          vec2 cloudUV = vec2(fract(uv.x + uCloudOffset), uv.y);
+          float cloudAlpha = texture2D(uClouds, cloudUV).a * 0.18;
+          float cloudLit = 0.90 + 0.10 * max(dot(viewNormal, sunDir), 0.0);
+          col = mix(col, vec3(1.0) * cloudLit, cloudAlpha);
+
+          float fresnel = pow(max(0.0, 1.0 - z), 3.6);
+          float sunEdge = smoothstep(-0.35, 0.75, dot(viewNormal, sunDir));
+          col = mix(col, vec3(0.322, 0.714, 1.0), fresnel * (0.24 + 0.24 * sunEdge));
+
+          float edgeAlpha = smoothstep(1.0, 0.986, sqrt(r2));
+          gl_FragColor = vec4(col, edgeAlpha);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+      const aPosLoc = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(aPosLoc);
+      gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+      function createTex(unit, canvasSource) {
+        const tex = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasSource);
+        return tex;
+      }
+
+      createTex(0, visualCanvas);
+      createTex(1, bumpCanvas);
+      createTex(2, cloudsCanvas);
+
+      gl.uniform1i(gl.getUniformLocation(prog, "uMap"), 0);
+      gl.uniform1i(gl.getUniformLocation(prog, "uBump"), 1);
+      gl.uniform1i(gl.getUniformLocation(prog, "uClouds"), 2);
+
+      const uInvRotLoc = gl.getUniformLocation(prog, "uInvRot");
+      const uCloudOffsetLoc = gl.getUniformLocation(prog, "uCloudOffset");
+
+      let globeRadiusPx = 220;
+      let globeCenterX = 0;
+      let globeCenterY = 0;
+
+      function updateGlobeMetrics() {
+        const rect = globeWrap.getBoundingClientRect();
+        globeCenterX = rect.left + rect.width * 0.5;
+        globeCenterY = rect.top + rect.height * 0.5;
+        globeRadiusPx = Math.max(100, Math.min(rect.width, rect.height) * 0.4625);
+      }
+
+      function resizeCanvases() {
+        drawStarsOnce();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = globeCanvas.clientWidth;
+        const h = globeCanvas.clientHeight;
+        globeCanvas.width = w * dpr;
+        globeCanvas.height = h * dpr;
+        updateGlobeMetrics();
+        gl.viewport(0, 0, globeCanvas.width, globeCanvas.height);
+      }
+
+      /* ========================
+         7. 遊戲狀態與真實機率 + 嚴格保底 (<13 才觸發)
+         ======================== */
+      let currentQuat = quatLookingAt(156, -14);
+      let records = [];
+      let counts = { blue: 0, green: 0, white: 0, yellow: 0 };
+
+      let isSpinning = false;
+      let spinAnim = null;
+      let isLockedCompleted = false;
+      let lastLiveColor = "";
+
+      let q1Solved = false;
+      let q2Solved = false;
+      let winningColors = [];
+      let chosenWinColor = null;
+
+      const turnBadge = document.getElementById("turnBadge");
+      const liveColorSwatch = document.getElementById("liveColorSwatch");
+      const liveColorName = document.getElementById("liveColorName");
+      const reticle = document.getElementById("reticle");
+      const reticleDot = document.getElementById("reticleDot");
+      const statusPill = document.getElementById("statusPill");
+      const spinBtn = document.getElementById("spinBtn");
+      const spinBtnText = document.getElementById("spinBtnText");
+      const sidebarCount = document.getElementById("sidebarCount");
+      const soundBtn = document.getElementById("soundBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const recordsGrid = document.getElementById("recordsGrid");
+      const reviewHint = document.getElementById("reviewHint");
+      const globeWrap = document.getElementById("globeWrap");
+
+      const countEls = {
+        blue: document.getElementById("countBlue"),
+        green: document.getElementById("countGreen"),
+        white: document.getElementById("countWhite"),
+        yellow: document.getElementById("countYellow")
+      };
+
+      const miniEls = {
+        blue: document.getElementById("miniBlue"),
+        green: document.getElementById("miniGreen"),
+        white: document.getElementById("miniWhite"),
+        yellow: document.getElementById("miniYellow")
+      };
+
+      const recordNodes = [];
+      for (let i = 0; i < TOTAL_TURNS; i++) {
+        const div = document.createElement("div");
+        div.className = "record-item";
+        div.innerHTML = `<span class="record-idx">${i + 1}.</span><span class="record-val">···</span>`;
+        div.addEventListener("click", () => {
+          if (!records[i] || isSpinning) return;
+          focusRecord(i);
+        });
+        recordsGrid.appendChild(div);
+        recordNodes.push(div);
+      }
+
+      function syncLiveColorUI() {
+        const info = getCenterInfo(currentQuat);
+        if (info.color === lastLiveColor) return;
+        lastLiveColor = info.color;
+        const meta = COLOR_META[info.color];
+        liveColorSwatch.className = `swatch ${meta.swatchClass}`;
+        liveColorName.textContent = meta.name;
+        reticleDot.style.background = meta.hex;
+      }
+
+      function updateDashboardUI() {
+        const n = records.length;
+        turnBadge.textContent = `第 ${n} / ${TOTAL_TURNS} 次`;
+        sidebarCount.textContent = `${n}/${TOTAL_TURNS}`;
+
+        for (const k of ["blue", "green", "white", "yellow"]) {
+          countEls[k].textContent = counts[k];
+          miniEls[k].style.width = `${(counts[k] / TOTAL_TURNS) * 100}%`;
+        }
+
+        reticle.classList.toggle("spinning", isSpinning);
+
+        if (isLockedCompleted) {
+          spinBtn.disabled = true;
+          spinBtn.classList.remove("spinning");
+          spinBtnText.textContent = "已完成";
+          spinBtn.querySelector(".spin-icon").textContent = "✓";
+          statusPill.textContent = "已完成 20 次紀錄回顧中";
+          reviewHint.classList.add("show");
+          resetBtn.textContent = "✓ 已完成";
+          resetBtn.disabled = true;
+          resetBtn.classList.add("locked-badge");
+        } else if (isSpinning) {
+          spinBtn.disabled = true;
+          spinBtn.classList.add("spinning");
+          spinBtnText.textContent = "轉動中";
+          spinBtn.querySelector(".spin-icon").textContent = "↻";
+          statusPill.textContent = "轉動中⋯⋯";
+        } else if (n >= TOTAL_TURNS) {
+          spinBtn.disabled = true;
+          spinBtn.classList.remove("spinning");
+          spinBtnText.textContent = "完成啦";
+          statusPill.textContent = "轉完 20 次啦！";
+        } else {
+          spinBtn.disabled = false;
+          spinBtn.classList.remove("spinning");
+          spinBtnText.textContent = "隨機方向轉動";
+          spinBtn.querySelector(".spin-icon").textContent = "↻";
+          if (n === 0) {
+            statusPill.textContent = "用手指撥動地球或按「隨機方向轉動」";
+          } else {
+            const last = records[n - 1];
+            statusPill.textContent = `第 ${n} 次停在：${COLOR_META[last.color].name}`;
+          }
+        }
+      }
+
+      // 產生真正等面積均勻隨機的球面目標點
+      function randomUniformTargetQuat() {
+        const u1 = Math.random();
+        const u2 = Math.random();
+        const latDeg = Math.asin(2 * u1 - 1) * 180 / Math.PI;
+        const lonDeg = (u2 * 2 - 1) * 180;
+        const baseQ = quatLookingAt(lonDeg, latDeg);
+        // 加入隨機球面滾轉角，避免地球總是正立
+        const roll = (Math.random() * 2 - 1) * Math.PI * 0.45;
+        return quatNorm(quatMul(quatFromAxisAngle(0, 0, 1, roll), baseQ));
+      }
+
+      // 僅在「這次不轉到藍就絕對無法達到 13 次」時才介入，平時完全放任自然機率！
+      function mustInterveneForMinBlue() {
+        const remainingAfterThis = TOTAL_TURNS - (records.length + 1);
+        return (counts.blue + remainingAfterThis) < MIN_BLUE_TARGET;
+      }
+
+      // 手指撥動放手：轉動 1.65～2.35 圈（平均 2 圈，大範圍探索不卡在同一大陸）
+      function launchSwipeSpin(rawAxis) {
+        if (isSpinning || records.length >= TOTAL_TURNS || isLockedCompleted) return;
+        ensureAudio();
+        playSpinStartSound();
+        isSpinning = true;
+        updateDashboardUI();
+
+        const len = Math.hypot(rawAxis[0], rawAxis[1], rawAxis[2]) || 1;
+        let axis = [rawAxis[0] / len, rawAxis[1] / len, rawAxis[2] / len];
+
+        const testEndQuat = (ax, turns) =>
+          quatNorm(quatMul(quatFromAxisAngle(ax[0], ax[1], ax[2], turns * Math.PI * 2), currentQuat));
+
+        // 1.65 ~ 2.35 圈涵蓋 ±126°（總計 252° 圓弧），平均 2.0 圈
+        let chosenTurns = 1.65 + Math.random() * 0.70;
+        const naturalColor = getCenterInfo(testEndQuat(axis, chosenTurns)).color;
+
+        if (naturalColor !== "blue" && mustInterveneForMinBlue()) {
+          // 從所有藍色候選角度中隨機挑選一個深海位置，避免貼邊海岸反覆踩陸地
+          const blueCandidates = [];
+          for (let t = 1.62; t <= 2.38; t += 0.03) {
+            if (getCenterInfo(testEndQuat(axis, t)).color === "blue") {
+              blueCandidates.push(t);
+            }
+          }
+          if (blueCandidates.length > 0) {
+            chosenTurns = blueCandidates[Math.floor(Math.random() * blueCandidates.length)];
+          } else {
+            // 極端整條弧線都壓在歐亞非大陸時，微調軸向尋找大洋
+            for (let a = 1; a <= 24; a++) {
+              const tweak = quatNorm([
+                axis[0] + Math.sin(a * 1.7) * 0.35,
+                axis[1] + Math.cos(a * 2.3) * 0.35,
+                axis[2] + Math.sin(a * 3.1) * 0.25
+              ]);
+              const q = testEndQuat([tweak[0], tweak[1], tweak[2]], chosenTurns);
+              if (getCenterInfo(q).color === "blue") {
+                axis = [tweak[0], tweak[1], tweak[2]];
+                break;
+              }
+            }
+          }
+        }
+
+        spinAnim = {
+          mode: "twoTurn",
+          startTime: performance.now(),
+          duration: 2100,
+          startQuat: [...currentQuat],
+          axis,
+          totalAngle: chosenTurns * Math.PI * 2
+        };
+      }
+
+      // 按鈕「隨機方向轉動」：真正全球等面積隨機取點，沿測地線轉約 2 圈 (1.5～2.5 圈)
+      function startRandomButtonSpin() {
+        if (isSpinning || records.length >= TOTAL_TURNS || isLockedCompleted) return;
+        ensureAudio();
+        playSpinStartSound();
+        isSpinning = true;
+        updateDashboardUI();
+
+        let targetQ = randomUniformTargetQuat();
+        if (getCenterInfo(targetQ).color !== "blue" && mustInterveneForMinBlue()) {
+          for (let i = 0; i < 40; i++) {
+            const cand = randomUniformTargetQuat();
+            if (getCenterInfo(cand).color === "blue") {
+              targetQ = cand;
+              break;
+            }
+          }
+        }
+
+        // 計算從 currentQuat 到 targetQ 的旋轉軸與角度
+        let qDiff = quatNorm(quatMul(targetQ, quatConj(currentQuat)));
+        if (qDiff[3] < 0) {
+          qDiff = [-qDiff[0], -qDiff[1], -qDiff[2], -qDiff[3]];
+        }
+        const shortAngle = 2 * Math.acos(Math.min(1, Math.max(-1, qDiff[3]))); // [0, PI]
+        let ax = qDiff[0], ay = qDiff[1], az = qDiff[2];
+        const aLen = Math.hypot(ax, ay, az);
+        if (aLen < 1e-4) {
+          ax = 0; ay = 1; az = 0;
+        } else {
+          ax /= aLen; ay /= aLen; az /= aLen;
+        }
+
+        // 若最短角超過 90°，反轉方向並加 1 圈 (= 1.50~1.75 圈)；否則順向加 2 圈 (= 2.00~2.25 圈)，或偶爾 +2 圈 (2.25~2.50 圈)，平均正剛好約 2 圈！
+        let totalAngle;
+        if (shortAngle > Math.PI * 0.5 && Math.random() < 0.7) {
+          ax = -ax; ay = -ay; az = -az;
+          totalAngle = (2 * Math.PI - shortAngle) + 1 * Math.PI * 2;
+        } else {
+          totalAngle = shortAngle + 2 * Math.PI * 2;
+        }
+
+        spinAnim = {
+          mode: "twoTurn",
+          startTime: performance.now(),
+          duration: 2150,
+          startQuat: [...currentQuat],
+          axis: [ax, ay, az],
+          totalAngle
+        };
+      }
+
+      function recordStopResult() {
+        if (records.length >= TOTAL_TURNS || isLockedCompleted) return;
+        const info = getCenterInfo(currentQuat);
+        const idx = records.length;
+        records.push({
+          color: info.color,
+          quat: [...currentQuat],
+          lonDeg: info.lonDeg,
+          latDeg: info.latDeg
+        });
+        counts[info.color]++;
+
+        const meta = COLOR_META[info.color];
+        const node = recordNodes[idx];
+        node.classList.add("filled");
+        node.querySelector(".record-val").innerHTML =
+          `<span class="swatch sm ${meta.swatchClass}"></span><span>${meta.name}</span>`;
+
+        playLandSound(info.color);
+        isSpinning = false;
+        updateDashboardUI();
+
+        if (records.length === TOTAL_TURNS) {
+          setTimeout(openSummaryModal, 550);
+        }
+      }
+
+      function focusRecord(index) {
+        const rec = records[index];
+        if (!rec) return;
+        recordNodes.forEach((n, i) => n.classList.toggle("active-review", i === index));
+        spinAnim = {
+          mode: "focus",
+          startTime: performance.now(),
+          duration: 550,
+          startQuat: [...currentQuat],
+          targetQuat: [...rec.quat]
+        };
+        statusPill.textContent = `回顧第 ${index + 1} 次：${COLOR_META[rec.color].name}`;
+      }
+
+      /* ========================
+         8. 絲滑手指觸控追蹤 + 不覺眼的物理微「旋」
+         ======================== */
+      let dragging = false;
+      let activePointerId = null;
+      let startX = 0, startY = 0;
+      let lastX = 0, lastY = 0;
+      let totalDist = 0;
+      let velX = 0, velY = 0;
+      let dragRollZ = 0;
+      let lastMoveTime = 0;
+
+      function applyDragDelta(dx, dy, cx, cy) {
+        const stepDist = Math.hypot(dx, dy);
+        if (stepDist < 0.01) return;
+        totalDist += stepDist;
+        velX = velX * 0.45 + dx * 0.55;
+        velY = velY * 0.45 + dy * 0.55;
+
+        const rx = Math.max(-1, Math.min(1, (cx - globeCenterX) / globeRadiusPx));
+        const ry = Math.max(-1, Math.min(1, (globeCenterY - cy) / globeRadiusPx));
+        const rollStep = (rx * (-dy) - ry * dx) * 0.14;
+        dragRollZ = dragRollZ * 0.6 + rollStep * 0.4;
+
+        const angle = (stepDist / globeRadiusPx) * 1.15;
+        const dq = quatFromAxisAngle(dy, dx, rollStep, angle);
+        currentQuat = quatNorm(quatMul(dq, currentQuat));
+      }
+
+      globeWrap.addEventListener("pointerdown", (e) => {
+        if (isSpinning) return;
+        ensureAudio();
+        updateGlobeMetrics();
+        try { globeWrap.setPointerCapture(e.pointerId); } catch {}
+        dragging = true;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        totalDist = 0;
+        velX = 0;
+        velY = 0;
+        dragRollZ = 0;
+        lastMoveTime = performance.now();
+        if (spinAnim && spinAnim.mode === "focus") spinAnim = null;
+      });
+
+      globeWrap.addEventListener("pointermove", (e) => {
+        if (!dragging || e.pointerId !== activePointerId || isSpinning) return;
+        const events = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+        if (events && events.length > 0) {
+          for (let i = 0; i < events.length; i++) {
+            const ev = events[i];
+            const dx = ev.clientX - lastX;
+            const dy = ev.clientY - lastY;
+            lastX = ev.clientX;
+            lastY = ev.clientY;
+            applyDragDelta(dx, dy, ev.clientX, ev.clientY);
+          }
+        } else {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          applyDragDelta(dx, dy, e.clientX, e.clientY);
+        }
+        lastMoveTime = performance.now();
+      });
+
+      function finishDrag(e) {
+        if (!dragging || e.pointerId !== activePointerId) return;
+        dragging = false;
+        activePointerId = null;
+        try {
+          if (globeWrap.hasPointerCapture(e.pointerId)) {
+            globeWrap.releasePointerCapture(e.pointerId);
+          }
+        } catch {}
+
+        if (totalDist >= 10 && !isLockedCompleted && records.length < TOTAL_TURNS) {
+          const netDx = lastX - startX;
+          const netDy = lastY - startY;
+          const recentMove = performance.now() - lastMoveTime < 110;
+          const useVel = recentMove && Math.hypot(velX, velY) > 1.2;
+          const dirX = useVel ? velX : netDx;
+          const dirY = useVel ? velY : netDy;
+          const mag = Math.hypot(dirX, dirY);
+
+          if (mag > 0.5) {
+            const subtleTiltX = (Math.random() - 0.5) * mag * 0.16;
+            const subtleTiltY = (Math.random() - 0.5) * mag * 0.16;
+            const subtleSpinZ = dragRollZ * 0.9 + (Math.random() - 0.5) * mag * 0.18;
+            launchSwipeSpin([dirY + subtleTiltX, dirX + subtleTiltY, subtleSpinZ]);
+          }
+        }
+      }
+
+      globeWrap.addEventListener("pointerup", finishDrag);
+      globeWrap.addEventListener("pointercancel", finishDrag);
+
+      /* ========================
+         9. 結算視窗與條件式兩題問答
+         ======================== */
+      const summaryModal = document.getElementById("summaryModal");
+      const modalSummaryBar = document.getElementById("modalSummaryBar");
+      const mCountEls = {
+        blue: document.getElementById("mCountBlue"),
+        green: document.getElementById("mCountGreen"),
+        white: document.getElementById("mCountWhite"),
+        yellow: document.getElementById("mCountYellow")
+      };
+      const q1Badge = document.getElementById("q1Badge");
+      const q2Box = document.getElementById("q2Box");
+      const q2Badge = document.getElementById("q2Badge");
+      const q1Feedback = document.getElementById("q1Feedback");
+      const q2Feedback = document.getElementById("q2Feedback");
+      const q1Buttons = Array.from(document.querySelectorAll("[data-q1]"));
+      const q2Buttons = Array.from(document.querySelectorAll("[data-q2]"));
+      const footerHint = document.getElementById("footerHint");
+      const finishBtn = document.getElementById("finishBtn");
+      const finishIcon = document.getElementById("finishIcon");
+
+      function openSummaryModal() {
+        playCompleteFanfare();
+
+        modalSummaryBar.innerHTML = "";
+        for (const k of ["blue", "green", "white", "yellow"]) {
+          mCountEls[k].textContent = counts[k];
+          if (counts[k] > 0) {
+            const seg = document.createElement("div");
+            seg.className = `summary-seg ${k}`;
+            seg.style.width = `${(counts[k] / TOTAL_TURNS) * 100}%`;
+            seg.textContent = counts[k];
+            modalSummaryBar.appendChild(seg);
+          }
+        }
+
+        const maxVal = Math.max(counts.blue, counts.green, counts.white, counts.yellow);
+        winningColors = ["blue", "green", "white", "yellow"].filter(c => counts[c] === maxVal);
+        chosenWinColor = null;
+
+        q1Solved = false;
+        q2Solved = false;
+        q1Badge.className = "quiz-badge";
+        q1Badge.textContent = "";
+        q2Badge.className = "quiz-badge";
+        q2Badge.textContent = "";
+        q1Feedback.textContent = "";
+        q1Feedback.className = "quiz-feedback";
+        q2Feedback.textContent = "";
+        q2Feedback.className = "quiz-feedback";
+
+        q2Box.classList.add("hidden-step");
+        q2Box.classList.remove("reveal-step");
+
+        q1Buttons.forEach(b => { b.disabled = false; b.classList.remove("correct", "wrong"); });
+        q2Buttons.forEach(b => { b.disabled = false; b.classList.remove("correct", "wrong"); });
+
+        updateFinishUnlock();
+        summaryModal.classList.add("open");
+      }
+
+      function updateFinishUnlock() {
+        if (q1Solved && q2Solved) {
+          finishBtn.disabled = false;
+          finishBtn.classList.add("unlocked");
+          finishIcon.textContent = "✓";
+          footerHint.textContent = "兩題都答對啦！按「完成」回顧紀錄";
+          footerHint.style.color = "#4ade80";
+        } else {
+          finishBtn.disabled = true;
+          finishBtn.classList.remove("unlocked");
+          finishIcon.textContent = "🔒";
+          footerHint.textContent = "先答完兩題，就可以按「完成」";
+          footerHint.style.color = "#94a3b8";
+        }
+      }
+
+      q1Buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (q1Solved) return;
+          ensureAudio();
+          const ans = btn.dataset.q1;
+          if (winningColors.includes(ans)) {
+            q1Solved = true;
+            chosenWinColor = ans;
+            btn.classList.add("correct");
+            q1Buttons.forEach(b => b.disabled = true);
+            q1Badge.className = "quiz-badge correct";
+            q1Badge.textContent = "答對了";
+            q1Feedback.className = "quiz-feedback ok";
+            q1Feedback.textContent = `沒錯！出現最多次的是「${COLOR_META[ans].name}」（共 ${counts[ans]} 次）。`;
+            playCorrectSound();
+
+            q2Box.classList.remove("hidden-step");
+            q2Box.classList.add("reveal-step");
+            updateFinishUnlock();
+          } else {
+            btn.classList.remove("wrong");
+            void btn.offsetWidth;
+            btn.classList.add("wrong");
+            q1Badge.className = "quiz-badge wrong";
+            q1Badge.textContent = "再想想";
+            q1Feedback.className = "quiz-feedback err";
+            q1Feedback.textContent = "再看看上方四種顏色的次數統計喔！";
+            playWrongSound();
+          }
+        });
+      });
+
+      q2Buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!q1Solved || q2Solved) return;
+          ensureAudio();
+          const ans = btn.dataset.q2;
+          const targetColor = chosenWinColor || winningColors[0];
+          const expectedCategory = COLOR_META[targetColor].category;
+
+          if (ans === expectedCategory) {
+            q2Solved = true;
+            btn.classList.add("correct");
+            q2Buttons.forEach(b => b.disabled = true);
+            q2Badge.className = "quiz-badge correct";
+            q2Badge.textContent = "答對了";
+            q2Feedback.className = "quiz-feedback ok";
+            q2Feedback.textContent = `答對了！${COLOR_META[targetColor].fact}`;
+            playCorrectSound();
+            updateFinishUnlock();
+          } else {
+            btn.classList.remove("wrong");
+            void btn.offsetWidth;
+            btn.classList.add("wrong");
+            q2Badge.className = "quiz-badge wrong";
+            q2Badge.textContent = "再想想";
+            q2Feedback.className = "quiz-feedback err";
+            q2Feedback.textContent = `想一想地球儀上的「${COLOR_META[targetColor].name}」代表海洋還是陸地呢？`;
+            playWrongSound();
+          }
+        });
+      });
+
+      finishBtn.addEventListener("click", () => {
+        if (!q1Solved || !q2Solved) return;
+        isLockedCompleted = true;
+        summaryModal.classList.remove("open");
+        updateDashboardUI();
+      });
+
+      /* ========================
+         10. 主渲染迴圈
+         ======================== */
+      spinBtn.addEventListener("click", startRandomButtonSpin);
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+        if (soundEnabled) {
+          ensureAudio();
+          playTone(660, 0.08, "sine", 0.06);
+        }
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (isLockedCompleted || isSpinning || records.length >= TOTAL_TURNS) return;
+        records = [];
+        counts = { blue: 0, green: 0, white: 0, yellow: 0 };
+        currentQuat = quatLookingAt(156, -14);
+        recordNodes.forEach((node) => {
+          node.classList.remove("filled", "active-review");
+          node.querySelector(".record-val").textContent = "···";
+        });
+        syncLiveColorUI();
+        updateDashboardUI();
+      });
+
+      let cloudOffset = 0;
+      let lastFrameTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        cloudOffset = (cloudOffset + dt * 0.0032) % 1;
+
+        if (spinAnim) {
+          if (spinAnim.mode === "twoTurn") {
+            const rawT = Math.min((now - spinAnim.startTime) / spinAnim.duration, 1);
+            const ease = sampleAccelDecel(rawT);
+            const currAngle = spinAnim.totalAngle * ease;
+            const dq = quatFromAxisAngle(
+              spinAnim.axis[0],
+              spinAnim.axis[1],
+              spinAnim.axis[2],
+              currAngle
+            );
+            currentQuat = quatNorm(quatMul(dq, spinAnim.startQuat));
+
+            if (rawT >= 1) {
+              spinAnim = null;
+              recordStopResult();
+            }
+          } else if (spinAnim.mode === "focus") {
+            const rawT = Math.min((now - spinAnim.startTime) / spinAnim.duration, 1);
+            const ease = 1 - Math.pow(1 - rawT, 3);
+            currentQuat = quatSlerp(spinAnim.startQuat, spinAnim.targetQuat, ease);
+            if (rawT >= 1) {
+              currentQuat = [...spinAnim.targetQuat];
+              spinAnim = null;
+            }
+          }
+        }
+
+        syncLiveColorUI();
+
+        fillInvMat3(currentQuat, invRotMat);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniformMatrix3fv(uInvRotLoc, false, invRotMat);
+        gl.uniform1f(uCloudOffsetLoc, cloudOffset);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+      syncLiveColorUI();
+      updateDashboardUI();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
