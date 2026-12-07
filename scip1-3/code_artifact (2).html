@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>牙齒互動探索 - 小一小組共學版</title>
+  <style>
+    /* ==========================================================================
+       1. 全域重置與 iPad Safari 觸控鎖定 (無外部 CSS 依賴，100% 離線可用)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background-color: #D8F0FA;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+      color: #1E3A5F;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. 頂部導覽列
+       ========================================================================== */
+    .app-header {
+      width: 100%;
+      height: 68px;
+      padding: 0 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 4px solid #B3E0F2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #FF8A9B;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #1E3A5F;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4A769E;
+      margin: 0;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #E6F5FC;
+      padding: 6px;
+      border-radius: 22px;
+      border: 2px solid #B8E2F4;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #355C7D;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 8px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: #FF8A9B;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(255, 138, 155, 0.4);
+      transform: scale(1.03);
+    }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: #355C7D;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn.active .nav-num {
+      color: #FF8A9B;
+    }
+
+    /* ==========================================================================
+       3. 按鈕與通用卡片視覺
+       ========================================================================== */
+    .btn-3d {
+      border: none;
+      border-radius: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease;
+    }
+
+    .btn-3d:active {
+      transform: translateY(4px) scale(0.97);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .btn-mute {
+      background: #FFFFFF;
+      color: #1E3A5F;
+      border: 2px solid #B3E0F2;
+      padding: 8px 14px;
+      font-size: 15px;
+    }
+
+    .btn-primary {
+      background: #38BDF8;
+      color: #FFFFFF;
+      border-bottom: 4px solid #0284C7;
+      padding: 14px 22px;
+      font-size: 18px;
+    }
+
+    .btn-success {
+      background: #22C55E;
+      color: #FFFFFF;
+      border-bottom: 4px solid #15803D;
+      padding: 14px 24px;
+      font-size: 19px;
+    }
+
+    .btn-magic {
+      background: linear-gradient(135deg, #8B5CF6, #EC4899);
+      color: #FFFFFF;
+      border-bottom: 4px solid #6D28D9;
+      padding: 16px 22px;
+      font-size: 19px;
+    }
+
+    .btn-purple {
+      background: #7C3AED;
+      color: #FFFFFF;
+      border-bottom: 4px solid #5B21B6;
+      padding: 13px 18px;
+      font-size: 16px;
+    }
+
+    .btn-purple.active-wisdom {
+      background: #F3E8FF;
+      color: #6B21A8;
+      border: 3px solid #9333EA;
+    }
+
+    .btn-secondary {
+      background: #F1F5F9;
+      color: #475569;
+      border: 2px solid #CBD5E1;
+      padding: 14px 16px;
+      font-size: 16px;
+    }
+
+    /* ==========================================================================
+       4. 主舞台布局 (一頁完整呈現無需捲動)
+       ========================================================================== */
+    .stage-main {
+      flex: 1;
+      width: 100%;
+      height: calc(100dvh - 68px);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .two-col-layout {
+      width: 100%;
+      max-width: 1200px;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 4px solid #FFFFFF;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(30, 58, 95, 0.1);
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       5. 牙弓 SVG 容器與動畫
+       ========================================================================== */
+    .jaw-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+      position: relative;
+      min-height: 0;
+    }
+
+    .jaw-box {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 0;
+      transform-origin: center center;
+      transition: transform 3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .jaw-box.jaw-scale-6 {
+      transform: scale(1.08);
+    }
+
+    .jaw-box.jaw-scale-12 {
+      transform: scale(1.15);
+    }
+
+    .jaw-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 225px;
+      overflow: visible;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
+    }
+
+    .jaw-tag {
+      position: absolute;
+      left: 6px;
+      background: #FCE7F3;
+      color: #BE185D;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 5px 12px;
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .jaw-divider {
+      width: 75%;
+      border: none;
+      border-top: 2px dashed #BAE6FD;
+      margin: 4px 0;
+    }
+
+    @keyframes toothWiggle {
+      0%, 100% { transform: rotate(-11deg) scale(1.06); }
+      50% { transform: rotate(11deg) scale(1.06); }
+    }
+    .wiggle-anim {
+      animation: toothWiggle 0.42s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.25); opacity: 0; }
+      70% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes toothSlowGrow {
+      0% { transform: scale(0.18); opacity: 0.35; }
+      45% { transform: scale(0.58); opacity: 0.95; }
+      80% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .slow-grow-anim {
+      animation: toothSlowGrow 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes socketPulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
+    }
+    .socket-pulse {
+      animation: socketPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes delayedMolarGrow {
+      0% { transform: scale(0.01); opacity: 0; }
+      55% { transform: scale(0.62); opacity: 0.95; }
+      85% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .delayed-molar-grow {
+      animation: delayedMolarGrow 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes badgeFadeIn {
+      0%, 65% { opacity: 0; transform: scale(0.4); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .badge-late-pop {
+      animation: badgeFadeIn 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .jaw-gum-smooth {
+      transition: d 0.95s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.95s ease;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.65)); }
+      50% { filter: drop-shadow(0 0 13px rgba(245, 158, 11, 1)); }
+    }
+    .hint-glow {
+      animation: pulseGlow 1.15s ease-in-out infinite;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-12px) rotate(-3deg); }
+      40% { transform: translateX(12px) rotate(3deg); }
+      60% { transform: translateX(-8px) rotate(-2deg); }
+      80% { transform: translateX(8px) rotate(2deg); }
+    }
+    .shake-anim {
+      animation: gentleShake 0.42s ease-in-out;
+    }
+
+    /* ==========================================================================
+       6. 右側資訊方塊與算式樣式
+       ========================================================================== */
+    .badge-pill {
+      display: inline-block;
+      background: #FFE082;
+      color: #78350F;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 6px 14px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    .stage-heading {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1E3A5F;
+      margin: 0;
+      line-height: 1.38;
+    }
+
+    .stat-box {
+      background: #F0F9FF;
+      border: 2px solid #BAE6FD;
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-row {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .stat-row.highlight {
+      background: #FEF3C7;
+      border: 2px solid #F59E0B;
+    }
+
+    .stat-row.highlight-green {
+      background: #ECFDF5;
+      border: 2px solid #10B981;
+    }
+
+    .stat-label {
+      font-size: 17px;
+      font-weight: 900;
+      color: #355C7D;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0284C7;
+    }
+
+    .tip-banner {
+      background: #FFF1F2;
+      border: 2px solid #FDA4AF;
+      color: #BE123C;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       7. 關卡 3：分類對對碰專屬樣式
+       ========================================================================== */
+    .stage3-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid #FFFFFF;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(30, 58, 95, 0.1);
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stage3-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #E2F1F8;
+    }
+
+    .arena-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr 1fr;
+      gap: 18px;
+      align-items: center;
+      margin: 8px 0;
+      min-height: 0;
+    }
+
+    .basket-zone {
+      height: 100%;
+      max-height: 360px;
+      border-radius: 28px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .basket-baby {
+      background: #E0F2FE;
+      border: 4px dashed #0284C7;
+    }
+
+    .basket-perm {
+      background: #D1FAE5;
+      border: 4px dashed #059669;
+    }
+
+    .basket-zone.drag-hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.7);
+    }
+
+    .basket-title {
+      color: #FFFFFF;
+      font-size: 21px;
+      font-weight: 900;
+      padding: 10px 20px;
+      border-radius: 18px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    .card-slot {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 20;
+    }
+
+    .topic-card {
+      width: 245px;
+      height: 245px;
+      background: #FFFFFF;
+      border: 5px solid #F59E0B;
+      border-radius: 28px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.15);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: grab;
+      touch-action: none;
+      position: relative;
+      z-index: 25;
+    }
+
+    .topic-card.selected {
+      box-shadow: 0 0 0 7px #FBBF24, 0 16px 30px rgba(0, 0, 0, 0.2);
+      transform: scale(1.05);
+    }
+
+    .topic-card-icon {
+      font-size: 62px;
+      margin-bottom: 12px;
+      pointer-events: none;
+    }
+
+    .topic-card-text {
+      font-size: 24px;
+      font-weight: 900;
+      color: #1E3A5F;
+      line-height: 1.3;
+      pointer-events: none;
+    }
+
+    .feedback-pill {
+      margin-top: 14px;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 8px 16px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .feedback-pill.error {
+      background: #FFE4E6;
+      color: #BE123C;
+    }
+
+    /* ==========================================================================
+       8. 過關提示彈窗與飛出動畫
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #FFFFFF;
+      border: 8px solid #FFE082;
+      border-radius: 32px;
+      max-width: 540px;
+      width: 100%;
+      padding: 28px 32px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    }
+
+    .flying-tooth {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      font-size: 36px;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.9; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 120;
+      animation: confettiFall linear forwards;
+    }
+
+    /* 小螢幕橫向微調 */
+    @media (max-height: 700px) {
+      .app-header { height: 58px; }
+      .stage-main { height: calc(100dvh - 58px); padding: 10px 16px; }
+      .jaw-svg { max-height: 185px; }
+      .topic-card { width: 205px; height: 205px; }
+      .topic-card-icon { font-size: 48px; margin-bottom: 8px; }
+      .topic-card-text { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">🦷</div>
+      <div>
+        <h1 class="brand-title">牙齒互動探索</h1>
+        <p class="brand-sub">小組一起認識乳齒與恆齒</p>
+      </div>
+    </div>
+
+    <nav class="nav-pills" aria-label="關卡切換">
+      <button id="nav-1" class="nav-btn active" onclick="goToStage(1)">
+        <span class="nav-num">1</span>
+        <span>數數乳齒</span>
+      </button>
+      <button id="nav-2" class="nav-btn" onclick="goToStage(2)">
+        <span class="nav-num">2</span>
+        <span>長大變恆齒</span>
+      </button>
+      <button id="nav-3" class="nav-btn" onclick="goToStage(3)">
+        <span class="nav-num">3</span>
+        <span>分類對對碰</span>
+      </button>
+    </nav>
+
+    <button class="btn-3d btn-secondary" style="padding: 8px 14px; font-size: 15px;" onclick="restartEntireApp()">
+      <span>🔄</span>
+      <span>全部重置</span>
+    </button>
+  </header>
+
+  <!-- 主舞台 -->
+  <main id="stage-container" class="stage-main"></main>
+
+  <!-- 過關 / 知識提示彈窗 -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div id="modal-box" class="modal-box pop-in">
+      <div id="modal-emoji" style="font-size: 64px; margin-bottom: 8px;">🎉</div>
+      <h2 id="modal-title" style="font-size: 28px; font-weight: 900; color: #1E3A5F; margin: 0 0 12px 0;">太棒了！</h2>
+      <div id="modal-body" style="font-size: 19px; font-weight: 700; color: #355C7D; line-height: 1.6; margin-bottom: 22px;"></div>
+      <button id="modal-confirm-btn" class="btn-3d btn-success" style="width: 100%; max-width: 280px;">
+        進入下一關 ➡️
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 應用程式狀態與防連點鎖定 (State Machine & Race Condition Prevention)
+       ========================================================================== */
+    const ALL_20_TEETH = [
+      'U0', 'U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9',
+      'L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9'
+    ];
+
+    const AppState = {
+      stage: 1,
+      transitionLock: false, // 防止快速連點跳關
+
+      // 關卡 1：數一數乳齒 (20顆)
+      countedSet: new Set(),
+      countedOrder: {},
+      // 關卡 2：神奇換牙魔法 (2A: 20顆全換新 + 漸進缺牙與延遲生長 -> 2B: 長出8顆大臼齒變28顆，可切換32顆智齒)
+      stage2Phase: 'wiggle', // 'wiggle' | 'grown'
+      toothStates: {}, // key -> 'baby' | 'socket' | 'growing' | 'grown'
+      shedOrder: [],   // 記錄脫落順序佇列
+      growTimers: [],  // 記錄延遲生長計時器以便重置清除
+      jawExpanded6: false,    // 步驟1：嘴巴是否已先慢慢撐大（準備長6歲齒）
+      molar6Visible: false,   // 步驟2：前4顆「6歲齒」是否已出現並開始慢速長出
+      molar6Revealed: false,  // 前4顆「6歲齒」是否已完成長出動畫
+      jawExpanded12: false,   // 步驟1：嘴巴是否已先慢慢撐大（準備長12歲齒）
+      molar12Visible: false,  // 步驟2：後4顆「12歲齒」是否已出現並開始慢速長出
+      molar12Revealed: false, // 後4顆「12歲齒」是否已完成長出動畫
+      showWisdom: false,
+      isSwipingTeeth: false,
+
+      // 關卡 3：小組大挑戰——牙齒分類對對碰 (1～6號同學輪流答一題)
+      cards: [
+        { id: 1, text: '幼兒園時期陪伴我們', icon: '🧸', target: 'baby' },
+        { id: 2, text: '總共有 20 顆', icon: '🔢', target: 'baby' },
+        { id: 3, text: '掉了會再長新牙', icon: '🌱', target: 'baby' },
+        { id: 4, text: '6歲與12歲會新長出 8 顆大臼齒', icon: '🦷', target: 'perm' },
+        { id: 5, text: '總共有 28～32 顆', icon: '✨', target: 'perm' },
+        { id: 6, text: '一輩子只有一顆，要好好刷牙', icon: '🛡️', target: 'perm' }
+      ],
+      cardIdx: 0,
+      cardSelected: false,
+      babyScore: 0,
+      permScore: 0,
+      cardLock: false
+    };
+
+    /* ==========================================================================
+       2. U 型牙弓 SVG 繪製引擎 (固定恆齒槽位座標，確保長大與切換智齒零移位)
+       ========================================================================== */
+    function buildJawSVG({ jawType = 'baby', position = 'upper', stageMode = 1 }) {
+      const isUpper = position === 'upper';
+      const isBaby = jawType === 'baby';
+
+      const vbW = 360;
+      const vbH = 220;
+      const cx = vbW / 2;
+      const cy = isUpper ? 178 : 42;
+      const rx = isBaby ? 110 : 138;
+      const ry = isBaby ? 124 : 148;
+
+      const startDeg = isUpper ? -168 : 168;
+      const endDeg = isUpper ? -12 : 12;
+
+      const teeth = [];
+
+      if (isBaby) {
+        // 階段 2A 換牙過程中：先讓嘴巴變大 (jawExpanded6)，等 1.1 秒後再顯示並長出 4 顆「6歲齒」
+        const show6YrInWiggle = (stageMode === 2 && AppState.stage2Phase === 'wiggle' && AppState.molar6Visible);
+        const totalSlots = show6YrInWiggle ? 12 : 10;
+        const currRx = show6YrInWiggle ? 122 : rx;
+        const currRy = show6YrInWiggle ? 134 : ry;
+
+        for (let slot = 0; slot < totalSlots; slot++) {
+          const isMolar6InBaby = show6YrInWiggle && (slot === 0 || slot === 11);
+          const babyIdx = show6YrInWiggle ? slot - 1 : slot;
+
+          const t = slot / (totalSlots - 1);
+          const deg = startDeg + t * (endDeg - startDeg);
+          const rad = (deg * Math.PI) / 180;
+          const x = cx + currRx * Math.cos(rad);
+          const y = cy + currRy * Math.sin(rad);
+          const centerFactor = 1 - Math.abs(t - 0.5) * 2;
+          const w = (isMolar6InBaby ? 25 : 23) + (1 - centerFactor) * 5;
+          const h = (isMolar6InBaby ? 27 : 23) + (1 - centerFactor) * 4;
+          const rot = isUpper ? deg + 90 : deg - 90;
+          teeth.push({ i: babyIdx, x, y, w, h, rot, isMolar6InBaby, isMolar6: false, isMolar12: false, isWisdomTooth: false });
+        }
+      } else {
+        // 恆齒階段：一律以「16 顆完整成人槽位」計算固定座標，切換 28/32 顆時前 28 顆位置完全不動
+        const maxSlots = 16;
+        for (let slot = 0; slot < maxSlots; slot++) {
+          const isWisdomTooth = (slot === 0 || slot === 15);
+          if (jawType === 'perm28' && isWisdomTooth) continue; // 28顆模式下僅隱藏最外側2顆智齒槽位
+
+          const isMolar12 = (slot === 1 || slot === 14);
+          // 階段 2B 剛按下長大按鈕時：先讓牙弓撐大 (jawExpanded12)，等 1.1 秒後再顯示後 4 顆「12歲齒」
+          if (isMolar12 && !AppState.molar12Visible) continue;
+
+          const t = slot / (maxSlots - 1);
+          const deg = startDeg + t * (endDeg - startDeg);
+          const rad = (deg * Math.PI) / 180;
+          const x = cx + rx * Math.cos(rad);
+          const y = cy + ry * Math.sin(rad);
+
+          const centerFactor = 1 - Math.abs(t - 0.5) * 2;
+          const w = 22 + (1 - centerFactor) * 7;
+          const h = 25 + (1 - centerFactor) * 5;
+          const rot = isUpper ? deg + 90 : deg - 90;
+
+          // slot 2, 13 為 6歲長出的前4顆六歲齒；slot 1, 14 為 12歲長出的後4顆第二大臼齒；slot 0, 15 為 4顆智齒
+          const isMolar6 = (slot === 2 || slot === 13);
+          teeth.push({ i: slot, x, y, w, h, rot, isMolar6, isMolar12, isWisdomTooth });
+        }
+      }
+
+      // 粉珊瑚色牙齦路徑 (依據目前顯示的牙齒端點平滑包覆)
+      const gumPoints = teeth.map(d => `${d.x.toFixed(1)},${d.y.toFixed(1)}`).join(' L ');
+      const gumWidth = isBaby ? 36 : 40;
+
+      let innerPalate = '';
+      if (isUpper) {
+        const left = teeth[0];
+        const right = teeth[teeth.length - 1];
+        const mid = teeth[Math.floor(teeth.length / 2)];
+        innerPalate = `
+          <path class="jaw-gum-smooth" d="M ${left.x.toFixed(1)} ${left.y.toFixed(1)}
+                   Q ${cx} ${(mid.y - 8).toFixed(1)} ${right.x.toFixed(1)} ${right.y.toFixed(1)}
+                   Q ${cx} ${(left.y - 38).toFixed(1)} ${left.x.toFixed(1)} ${left.y.toFixed(1)} Z"
+                fill="#E85A6B" />
+        `;
+      } else {
+        innerPalate = `
+          <path class="jaw-gum-smooth" d="M ${gumPoints}" fill="none" stroke="#E85A6B"
+                stroke-width="${gumWidth + 6}" stroke-linecap="round" stroke-linejoin="round" />
+        `;
+      }
+
+      const teethMarkup = teeth.map(d => {
+        const key = `${isUpper ? 'U' : 'L'}${d.i}`;
+
+        // ---------------- 關卡 1：數一數 20 顆乳齒 ----------------
+        if (stageMode === 1) {
+          const isLit = AppState.countedSet.has(key);
+          const num = AppState.countedOrder[key] || '';
+          const fill = isLit ? '#FFFDF5' : 'rgba(255, 255, 255, 0.45)';
+          const stroke = isLit ? '#F59E0B' : '#FFFFFF';
+          return `
+            <g style="cursor: pointer;"
+               onpointerdown="onStage1ToothTap(event, '${key}')"
+               transform="translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})">
+              <circle r="24" fill="transparent" />
+              <g transform="rotate(${d.rot.toFixed(1)})">
+                <rect x="${(-d.w / 2).toFixed(1)}" y="${(-d.h / 2).toFixed(1)}"
+                      width="${d.w.toFixed(1)}" height="${d.h.toFixed(1)}"
+                      rx="9" ry="9"
+                      fill="${fill}" stroke="${stroke}" stroke-width="${isLit ? 3 : 2}" />
+              </g>
+              ${isLit ? `
+                <circle r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5" />
+                <text y="4" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="900">${num}</text>
+              ` : ''}
+            </g>
+          `;
+        }
+
+        // ---------------- 關卡 2A：20 顆乳齒漸進式脫落、缺牙小洞與延遲生長 ----------------
+        if (stageMode === 2 && AppState.stage2Phase === 'wiggle') {
+          // 換牙期間同步自動長出的 4 顆「6歲齒」：牙弓變大後，從牙肉萌發小洞慢慢自動長出來（無需點擊）
+          if (d.isMolar6InBaby) {
+            const isGrowing6 = !AppState.molar6Revealed;
+            return `
+              <g transform="translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})">
+                <g transform="rotate(${d.rot.toFixed(1)})">
+                  <!-- 牙肉萌發小開口 -->
+                  <rect x="${(-d.w * 0.42).toFixed(1)}" y="${(-d.h * 0.42).toFixed(1)}"
+                        width="${(d.w * 0.84).toFixed(1)}" height="${(d.h * 0.84).toFixed(1)}"
+                        rx="7" ry="7"
+                        fill="#C83E51" opacity="0.7" />
+                  <!-- 從牙肉裡面慢慢長出來的 6 歲齒 -->
+                  <g class="${isGrowing6 ? 'slow-grow-anim hint-glow' : 'hint-glow'}">
+                    <rect x="${(-d.w / 2).toFixed(1)}" y="${(-d.h / 2).toFixed(1)}"
+                          width="${d.w.toFixed(1)}" height="${d.h.toFixed(1)}"
+                          rx="6" ry="6"
+                          fill="#FEF08A" stroke="#D97706" stroke-width="3.5" />
+                    <ellipse cx="${(-d.w * 0.18).toFixed(1)}" cy="${(-d.h * 0.18).toFixed(1)}"
+                             rx="${(d.w * 0.2).toFixed(1)}" ry="${(d.h * 0.13).toFixed(1)}"
+                             fill="#FEF9C3" />
+                  </g>
+                </g>
+                <g class="${isGrowing6 ? 'badge-late-pop' : ''}">
+                  <circle r="11.5" fill="#EA580C" stroke="#FFFFFF" stroke-width="1.8" />
+                  <text y="3.5" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="900">6歲</text>
+                </g>
+              </g>
+            `;
+          }
+
+          const tState = AppState.toothStates[key] || 'baby';
+
+          if (tState === 'baby') {
+            return `
+              <g data-wiggle-key="${key}"
+                 class="hint-glow"
+                 style="cursor: pointer;"
+                 onpointerdown="onStage2WiggleTrigger(event, '${key}')"
+                 transform="translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})">
+                <circle r="25" fill="transparent" />
+                <g class="wiggle-anim">
+                  <g transform="rotate(${d.rot.toFixed(1)})">
+                    <rect x="${(-d.w / 2).toFixed(1)}" y="${(-d.h / 2).toFixed(1)}"
+                          width="${d.w.toFixed(1)}" height="${d.h.toFixed(1)}"
+                          rx="9" ry="9"
+                          fill="#FEF08A" stroke="#F59E0B" stroke-width="3" />
+                    <text y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#B45309">搖</text>
+                  </g>
+                </g>
+              </g>
+            `;
+          }
+
+          if (tState === 'socket') {
+            const sw = d.w * 0.85;
+            const sh = d.h * 0.85;
+            return `
+              <g class="socket-pulse" transform="translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)}) rotate(${d.rot.toFixed(1)})">
+                <rect x="${(-sw / 2).toFixed(1)}" y="${(-sh / 2).toFixed(1)}"
+                      width="${sw.toFixed(1)}" height="${sh.toFixed(1)}"
+                      rx="8" ry="8"
+                      fill="#C83E51" stroke="#F9A8B4" stroke-width="2" stroke-dasharray="3 2" />
+                <circle r="3.5" fill="#9E2A3B" />
+              </g>
+            `;
+          }
+
+          const pw = d.w * 1.15;
+          const ph = d.h * 1.15;
+          const isGrowing = tState === 'growing';
+          return `
+            <g transform="translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})">
+              <g transform="rotate(${d.rot.toFixed(1)})">
+                <rect x="${(-d.w * 0.42).toFixed(1)}" y="${(-d.h * 0.42).toFixed(1)}"
+                      width="${(d.w * 0.84).toFixed(1)}" height="${(d.h * 0.84).toFixed(1)}"
+                      rx="7" ry="7"
+                      fill="#C83E51" opacity="0.65" />
+                <g class="${isGrowing ? 'slow-grow-anim' : ''}">
+                  <rect x="${(-pw / 2).toFixed(1)}" y="${(-ph / 2).toFixed(1)}"
+                        width="${pw.toFixed(1)}" height="${ph.toFixed(1)}"
+                        rx="6" ry="6"
+                        fill="#FFFFFF" stroke="#10B981" stroke-width="2.5" />
+                  <ellipse cx="${(-pw * 0.2).toFixed(1)}" cy="${(-ph * 0.2).toFixed(1)}"
+                           rx="${(pw * 0.22).toFixed(1)}" ry="${(ph * 0.14).toFixed(1)}"
+                           fill="#D1FAE5" />
+                </g>
+              </g>
+            </g>
+          `;
+        }
+
+        // ---------------- 關卡 2B：長大後長出 8 顆新大臼齒 (前4顆6歲齒 vs 後4顆12歲齒 用不同顏色區分) ----------------
+        const isHighlightedNew = d.isMolar6 || d.isMolar12 || d.isWisdomTooth;
+        let toothFill = '#FFFFFF';
+        let strokeColor = '#38BDF8';
+        let tagBg = '';
+        let tagText = '';
+
+        if (d.isMolar6) {
+          toothFill = '#FEF08A';    // 6歲齒：亮黃色
+          strokeColor = '#D97706';
+          tagBg = '#EA580C';
+          tagText = '6歲';
+        } else if (d.isMolar12) {
+          toothFill = '#BAE6FD';    // 12歲齒：天藍色
+          strokeColor = '#0284C7';
+          tagBg = '#0369A1';
+          tagText = '12歲';
+        } else if (d.isWisdomTooth) {
+          toothFill = '#F3E8FF';    // 智齒：淺紫色
+          strokeColor = '#9333EA';
+          tagBg = '#7E22CE';
+          tagText = '智';
+        }
+
+        // 階段 2B 長大時：牙弓先慢慢變大，後4顆「12歲齒」同樣從牙肉開口自動慢慢長出來
+        const isGrowing12 = d.isMolar12 && !AppState.molar12Revealed;
+        let stage2BAnimClass = '';
+        if (d.isMolar12) {
+          stage2BAnimClass = isGrowing12 ? 'slow-grow-anim hint-glow' : 'hint-glow';
+        } else if (d.isMolar6) {
+          stage2BAnimClass = 'hint-glow';
+        } else if (d.isWisdomTooth) {
+          stage2BAnimClass = 'pop-in hint-glow';
+        }
+
+        return `
+          <g transform="translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})">
+            <g transform="rotate(${d.rot.toFixed(1)})">
+              ${d.isMolar12 ? `
+                <rect x="${(-d.w * 0.42).toFixed(1)}" y="${(-d.h * 0.42).toFixed(1)}"
+                      width="${(d.w * 0.84).toFixed(1)}" height="${(d.h * 0.84).toFixed(1)}"
+                      rx="7" ry="7"
+                      fill="#C83E51" opacity="0.7" />
+              ` : ''}
+              <g class="${stage2BAnimClass}">
+                <rect x="${(-d.w / 2).toFixed(1)}" y="${(-d.h / 2).toFixed(1)}"
+                      width="${d.w.toFixed(1)}" height="${d.h.toFixed(1)}"
+                      rx="6" ry="6"
+                      fill="${toothFill}" stroke="${strokeColor}" stroke-width="${isHighlightedNew ? 3.8 : 2.2}" />
+                ${!isHighlightedNew ? `
+                  <ellipse cx="${(-d.w * 0.2).toFixed(1)}" cy="${(-d.h * 0.2).toFixed(1)}"
+                           rx="${(d.w * 0.24).toFixed(1)}" ry="${(d.h * 0.15).toFixed(1)}"
+                           fill="#E0F2FE" />
+                ` : ''}
+              </g>
+            </g>
+            ${isHighlightedNew ? `
+              <g class="${isGrowing12 ? 'badge-late-pop' : ''}">
+                <circle r="11.5" fill="${tagBg}" stroke="#FFFFFF" stroke-width="1.8" />
+                <text y="3.5" text-anchor="middle" fill="#FFFFFF" font-size="${tagText.length > 2 ? '8.5' : '10'}" font-weight="900">${tagText}</text>
+              </g>
+            ` : ''}
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${vbW} ${vbH}" class="jaw-svg">
+          ${innerPalate}
+          <path d="M ${gumPoints}" fill="none" stroke="#F26B7A"
+                stroke-width="${gumWidth}" stroke-linecap="round" stroke-linejoin="round" />
+          ${teethMarkup}
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       3. 導覽與關卡切換控制
+       ========================================================================== */
+    function goToStage(num) {
+      if (AppState.transitionLock) return;
+      AppState.transitionLock = true;
+      setTimeout(() => { AppState.transitionLock = false; }, 220);
+
+      closeModal();
+      AppState.stage = num;
+
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`nav-${i}`);
+        if (btn) {
+          btn.classList.toggle('active', i === num);
+        }
+      }
+      renderStage();
+    }
+
+    function renderStage() {
+      const container = document.getElementById('stage-container');
+      if (AppState.stage === 1) renderStage1(container);
+      else if (AppState.stage === 2) renderStage2(container);
+      else if (AppState.stage === 3) renderStage3(container);
+    }
+
+    /* ==========================================================================
+       5. 關卡 1：數一數！乳齒寶寶有幾顆？（20 顆）
+       ========================================================================== */
+    function renderStage1(container) {
+      let upperLit = 0;
+      let lowerLit = 0;
+      for (let i = 0; i < 10; i++) {
+        if (AppState.countedSet.has(`U${i}`)) upperLit++;
+        if (AppState.countedSet.has(`L${i}`)) lowerLit++;
+      }
+      const totalLit = upperLit + lowerLit;
+
+      let guide = '請 1、2 號小幫手點數上排（10顆），3、4 號小幫手點數下排（10顆）！';
+      if (totalLit > 0 && totalLit < 20) {
+        guide = `已經點亮 ${totalLit} 顆囉！1、2 號點上排，3、4 號點下排，一起數到 20！`;
+      } else if (totalLit === 20) {
+        guide = '太厲害了！上排 10 顆加下排 10 顆，乳齒總共有 20 顆！';
+      }
+
+      container.innerHTML = `
+        <div class="two-col-layout">
+          <!-- 左側：上下顎乳齒牙弓 -->
+          <div class="panel-card" style="align-items: center;">
+            <div style="background: #E0F2FE; color: #0369A1; font-weight: 900; padding: 6px 18px; border-radius: 999px; font-size: 16px;">
+              乳齒寶寶（多指一起點點看！）
+            </div>
+            <div class="jaw-stage">
+              <div class="jaw-box">
+                <span class="jaw-tag" style="top: 4px;">上排乳齒</span>
+                ${buildJawSVG({ jawType: 'baby', position: 'upper', stageMode: 1 })}
+              </div>
+              <hr class="jaw-divider" />
+              <div class="jaw-box">
+                <span class="jaw-tag" style="bottom: 4px;">下排乳齒</span>
+                ${buildJawSVG({ jawType: 'baby', position: 'lower', stageMode: 1 })}
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：小組任務與即時算式看板 -->
+          <div class="panel-card">
+            <div>
+              <span class="badge-pill">關卡 1：認識乳齒數量</span>
+              <h2 class="stage-heading">${guide}</h2>
+            </div>
+
+            <div class="stat-box">
+              <div class="stat-row">
+                <span class="stat-label">⬆️ 上排乳齒</span>
+                <span class="stat-val">${upperLit} <small style="font-size: 15px; color: #94A3B8;">/ 10 顆</small></span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">⬇️ 下排乳齒</span>
+                <span class="stat-val">${lowerLit} <small style="font-size: 15px; color: #94A3B8;">/ 10 顆</small></span>
+              </div>
+              <div class="stat-row highlight">
+                <span class="stat-label" style="color: #92400E;">🦷 乳齒總共有</span>
+                <span class="stat-val" style="color: #D97706; font-size: 28px;">${totalLit} 顆</span>
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button class="btn-3d btn-secondary" onclick="resetStage1()">🔄 重新數</button>
+              <button class="btn-3d btn-primary" style="flex: 1;" onclick="completeStage1Now()">
+                ${totalLit === 20 ? '進入下一關 ➡️' : '一鍵全部點亮 ✨'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 獨立鎖定每顆牙齒狀態，防止雙指同時點擊或連點重複計算
+    function onStage1ToothTap(event, key) {
+      if (event) event.stopPropagation();
+
+      if (AppState.countedSet.has(key)) {
+        return;
+      }
+
+      const nextNum = AppState.countedSet.size + 1;
+      AppState.countedSet.add(key);
+      AppState.countedOrder[key] = nextNum;
+
+      renderStage1(document.getElementById('stage-container'));
+
+      if (AppState.countedSet.size === 20 && !AppState.stage1ModalShown) {
+        AppState.stage1ModalShown = true;
+        setTimeout(() => {
+          launchConfetti();
+          showModal({
+            emoji: '🦷✨',
+            title: '乳齒總共有 20 顆！',
+            body: `乳齒總共有 <strong style="color:#D97706; font-size:26px;">20 顆</strong>（上排 <strong style="color:#0284C7;">10 顆</strong> ＋ 下排 <strong style="color:#0284C7;">10 顆</strong>）！<br/>這些小乳齒陪伴我們度過幼兒園時光，<br/>接下來一起看看長大換牙的魔法吧！`,
+            btnText: '進入下一關 ➡️',
+            onConfirm: () => goToStage(2)
+          });
+        }, 380);
+      }
+    }
+
+    function resetStage1() {
+      AppState.countedSet.clear();
+      AppState.countedOrder = {};
+      AppState.stage1ModalShown = false;
+      renderStage1(document.getElementById('stage-container'));
+    }
+
+    function completeStage1Now() {
+      if (AppState.countedSet.size < 20) {
+        ALL_20_TEETH.forEach(k => {
+          if (!AppState.countedSet.has(k)) {
+            AppState.countedSet.add(k);
+            AppState.countedOrder[k] = AppState.countedSet.size;
+          }
+        });
+        renderStage1(document.getElementById('stage-container'));
+      }
+
+      if (!AppState.stage1ModalShown) {
+        AppState.stage1ModalShown = true;
+        setTimeout(() => {
+          launchConfetti();
+          showModal({
+            emoji: '🦷✨',
+            title: '乳齒總共有 20 顆！',
+            body: `乳齒總共有 <strong style="color:#D97706; font-size:26px;">20 顆</strong>（上排 <strong style="color:#0284C7;">10 顆</strong> ＋ 下排 <strong style="color:#0284C7;">10 顆</strong>）！<br/>這些小乳齒陪伴我們度過幼兒園時光，<br/>接下來一起看看長大換牙的魔法吧！`,
+            btnText: '進入下一關 ➡️',
+            onConfirm: () => goToStage(2)
+          });
+        }, 260);
+      } else {
+        goToStage(2);
+      }
+    }
+
+    /* ==========================================================================
+       5. 關卡 2：神奇換牙魔法！長大變恆齒 (20顆漸進換新 + 8顆新大臼齒 = 28顆，最多32顆)
+       ========================================================================== */
+    function renderStage2(container) {
+      const phase = AppState.stage2Phase;
+      const shedCount = AppState.shedOrder.length;
+      let grownCount = 0;
+      ALL_20_TEETH.forEach(k => {
+        if (AppState.toothStates[k] === 'grown') grownCount++;
+      });
+      const all20Grown = grownCount === 20;
+      const jawType = phase === 'wiggle' ? 'baby' : (AppState.showWisdom ? 'perm32' : 'perm28');
+      const totalTeethNow = AppState.showWisdom ? 32 : 28;
+      const boxScaleClass = AppState.jawExpanded12 ? 'jaw-scale-12' : (AppState.jawExpanded6 ? 'jaw-scale-6' : '');
+
+      container.innerHTML = `
+        <div class="two-col-layout">
+          <!-- 左側：換牙與長大牙弓動畫區 -->
+          <div class="panel-card" style="align-items: center;"
+               onpointerdown="startSwipeTeeth(event)"
+               onpointermove="moveSwipeTeeth(event)"
+               onpointerup="endSwipeTeeth()"
+               onpointercancel="endSwipeTeeth()">
+            <div style="background: ${phase === 'wiggle' ? '#FEF3C7' : '#D1FAE5'}; color: ${phase === 'wiggle' ? '#92400E' : '#065F46'}; font-weight: 900; padding: 6px 18px; border-radius: 999px; font-size: 16px;">
+              ${phase === 'wiggle'
+                ? (AppState.molar6Visible
+                    ? '階段 2A：嘴巴變大後，最後面慢慢長出 4 顆「6歲齒」囉！'
+                    : (AppState.jawExpanded6
+                        ? '階段 2A：注意看！6 歲嘴巴正在慢慢變大（3秒），準備長新牙⋯⋯'
+                        : '階段 2A：點擊或滑過搖晃的乳齒，觀察缺牙與新牙長出來！'))
+                : (!AppState.molar12Visible
+                    ? '階段 2B：注意看！12 歲嘴巴正在慢慢變大（3秒），準備長出後 4 顆大臼齒⋯⋯'
+                    : (AppState.showWisdom ? '成人恆齒（28 顆 ＋ 最後面 4 顆「智」＝ 32 顆）' : '長大後的恆齒（黃色「6歲」4顆 ＋ 藍色「12歲」4顆）'))}
+            </div>
+
+            <div class="jaw-stage">
+              <div id="stage2-upper-box" class="jaw-box ${boxScaleClass}">
+                ${buildJawSVG({ jawType, position: 'upper', stageMode: 2 })}
+              </div>
+              <hr class="jaw-divider" />
+              <div id="stage2-lower-box" class="jaw-box ${boxScaleClass}">
+                ${buildJawSVG({ jawType, position: 'lower', stageMode: 2 })}
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：換牙與長大控制面板 -->
+          <div class="panel-card">
+            <div>
+              <span class="badge-pill">關卡 2：神奇換牙魔法</span>
+              <h2 class="stage-heading">
+                ${phase === 'wiggle'
+                  ? '小組輪流點掉乳齒！看看掉第二顆牙時，第一顆位置發生什麼事？'
+                  : '20 顆乳齒全換好了！看看嘴巴後面不同顏色的新大臼齒！'}
+              </h2>
+            </div>
+
+            <div class="stat-box">
+              ${phase === 'wiggle' ? `
+                <div class="stat-row">
+                  <span class="stat-label">🦷 已脫落乳齒</span>
+                  <span class="stat-val" style="color: #E11D48;">${shedCount} <small style="font-size: 15px; color: #94A3B8;">/ 20 顆</small></span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">✨ 已長出新恆齒</span>
+                  <span class="stat-val" style="color: #059669;">${grownCount} <small style="font-size: 15px; color: #94A3B8;">/ 20 顆</small></span>
+                </div>
+                <div class="tip-banner" style="background: #FEF3C7; border-color: #FCD34D; color: #92400E;">
+                  ${AppState.molar6Visible
+                    ? '🌟 嘴巴變大後，最後面已經長出 4 顆黃色「6歲齒」大臼齒囉！'
+                    : (AppState.jawExpanded6
+                        ? '😮 哇！6 歲的嘴巴正在慢慢往兩側撐大，馬上就要冒出「6歲齒」囉！'
+                        : '💡 剛掉牙會有小缺口，等下一顆掉牙時，前面的新牙就會慢慢長出來喔！')}
+                </div>
+                ${all20Grown ? `
+                  <button class="btn-3d btn-magic hint-glow pop-in" style="width: 100%;" onclick="activateGrowMolars()">
+                    🪄 12歲升中學！按下長大魔法按鈕
+                  </button>
+                ` : `
+                  <button class="btn-3d btn-magic" style="width: 100%; opacity: 0.85;" onclick="activateGrowMolars()">
+                    🪄 直接長大到 12 歲（跳過剩餘換牙）
+                  </button>
+                `}
+              ` : `
+                <div class="stat-row highlight-green">
+                  <span class="stat-label" style="color: #065F46;">🦷 現在恆齒總數</span>
+                  <span class="stat-val" style="color: #059669; font-size: 28px;">${totalTeethNow} 顆</span>
+                </div>
+                <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 14px; font-size: 14.5px; font-weight: 800; color: #355C7D; line-height: 1.55; border: 2px solid #A7F3D0;">
+                  20 顆換新牙 ＋ 8 顆新大臼齒 ＝ <strong style="color:#059669; font-size:17px;">28 顆恆齒</strong>！<br/>
+                  <div style="margin-top: 4px; display: flex; flex-direction: column; gap: 4px;">
+                    <div><span style="display:inline-block; background:#FEF08A; border:2px solid #D97706; color:#92400E; padding:0 6px; border-radius:6px; font-weight:900;">黃色 6歲</span> <strong>6 歲（小一換牙期）</strong>：已先長出前 4 顆「六歲齒」</div>
+                    <div><span style="display:inline-block; background:#BAE6FD; border:2px solid #0284C7; color:#0369A1; padding:0 6px; border-radius:6px; font-weight:900;">藍色 12歲</span> <strong>12 歲（升中學）</strong>：再長出後 4 顆大臼齒</div>
+                  </div>
+                  <span style="font-size: 12.5px; color: #64748B; display:block; margin-top:4px;">（長大後有些人還會再長出紫色 4 顆智齒，最多 32 顆喔！）</span>
+                </div>
+
+                <button class="btn-3d btn-purple ${AppState.showWisdom ? 'active-wisdom' : ''}" style="width: 100%;" onclick="toggleWisdomTeeth()">
+                  ${AppState.showWisdom
+                    ? '↩️ 收起最後面的 4 顆智齒（變回 28 顆）'
+                    : '💡 點我看大人最多 32 顆牙（加上 4 顆智齒）'}
+                </button>
+              `}
+            </div>
+
+            <div class="btn-group">
+              <button class="btn-3d btn-secondary" onclick="resetStage2()">🔄 重玩魔法</button>
+              ${phase === 'grown' ? `
+                <button class="btn-3d btn-success" style="flex: 1;" onclick="goToStage(3)">
+                  進入分類大挑戰 ➡️
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 讓指定牙位開始慢慢長出新恆齒，並在動畫結束後轉為已長大完成狀態
+    function triggerToothSprout(key) {
+      if (!key || AppState.toothStates[key] !== 'socket') return;
+      AppState.toothStates[key] = 'growing';
+
+      const timer = setTimeout(() => {
+        if (AppState.toothStates[key] === 'growing') {
+          AppState.toothStates[key] = 'grown';
+          if (AppState.stage === 2 && AppState.stage2Phase === 'wiggle') {
+            renderStage2(document.getElementById('stage-container'));
+          }
+        }
+      }, 1150);
+      AppState.growTimers.push(timer);
+    }
+
+    // 單顆點擊或滑擦換牙核心函式：脫第 1 顆變缺牙洞；脫第 2 顆時觸發第 1 顆慢慢長回來
+    function replaceSingleTooth(key, clientX, clientY) {
+      if (AppState.stage2Phase !== 'wiggle') return;
+      const currentState = AppState.toothStates[key] || 'baby';
+      if (currentState !== 'baby') return;
+
+      // 1. 本顆乳齒脫落 -> 變成缺牙小洞
+      AppState.toothStates[key] = 'socket';
+      AppState.shedOrder.push(key);
+
+      // 若剛達到第 4 顆脫落：第 1 步先讓嘴巴在 3 秒內平滑慢慢撐大，第 2 步等 3 秒後才長出前 4 顆「6歲齒」
+      let justTriggered6Expand = false;
+      if (AppState.shedOrder.length === 4 && !AppState.jawExpanded6) {
+        justTriggered6Expand = true;
+        const step2Timer = setTimeout(() => {
+          AppState.molar6Visible = true;
+          if (AppState.stage === 2 && AppState.stage2Phase === 'wiggle') {
+            renderStage2(document.getElementById('stage-container'));
+          }
+          const done6Timer = setTimeout(() => {
+            AppState.molar6Revealed = true;
+          }, 1300);
+          AppState.growTimers.push(done6Timer);
+        }, 3000);
+        AppState.growTimers.push(step2Timer);
+      }
+
+      // 2. 若已脫落 >= 2 顆，推進前一顆缺牙位置開始慢慢長出新恆齒
+      const idx = AppState.shedOrder.length - 1;
+      if (idx >= 1) {
+        const prevKey = AppState.shedOrder[idx - 1];
+        triggerToothSprout(prevKey);
+      }
+
+      // 3. 若已是最後一顆（第 20 顆）脫落，約 0.8 秒後自動讓最後這顆也開始長出來
+      if (AppState.shedOrder.length === 20) {
+        const lastKey = key;
+        const finalTimer = setTimeout(() => {
+          triggerToothSprout(lastKey);
+          if (AppState.stage === 2 && AppState.stage2Phase === 'wiggle') {
+            renderStage2(document.getElementById('stage-container'));
+          }
+        }, 800);
+        AppState.growTimers.push(finalTimer);
+      }
+
+      // 4. 產生乳齒飛走動畫
+      const fly = document.createElement('div');
+      fly.className = 'flying-tooth';
+      fly.textContent = '🦷';
+      const x = clientX || window.innerWidth * 0.35;
+      const y = clientY || window.innerHeight * 0.5;
+      fly.style.left = `${x - 18}px`;
+      fly.style.top = `${y - 18}px`;
+      document.body.appendChild(fly);
+
+      requestAnimationFrame(() => {
+        const dx = (Math.random() - 0.5) * 180;
+        fly.style.transform = `translate(${dx}px, -150px) rotate(360deg) scale(0.25)`;
+        fly.style.opacity = '0';
+      });
+      setTimeout(() => fly.remove(), 750);
+
+      renderStage2(document.getElementById('stage-container'));
+
+      // 若剛觸發 6 歲嘴巴變大，於 DOM 渲染完成後的下一幀套用 scale class，觸發連續 3 秒平滑放大
+      if (justTriggered6Expand) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            AppState.jawExpanded6 = true;
+            const uBox = document.getElementById('stage2-upper-box');
+            const lBox = document.getElementById('stage2-lower-box');
+            if (uBox) uBox.classList.add('jaw-scale-6');
+            if (lBox) lBox.classList.add('jaw-scale-6');
+          });
+        });
+      }
+    }
+
+    function onStage2WiggleTrigger(event, key) {
+      if (event) event.stopPropagation();
+      replaceSingleTooth(key, event.clientX, event.clientY);
+    }
+
+    // iPad 手指滑過牙弓即可連續換牙
+    function startSwipeTeeth(e) {
+      if (AppState.stage2Phase !== 'wiggle') return;
+      AppState.isSwipingTeeth = true;
+      checkPointHitTooth(e.clientX, e.clientY);
+    }
+
+    function moveSwipeTeeth(e) {
+      if (!AppState.isSwipingTeeth || AppState.stage2Phase !== 'wiggle') return;
+      checkPointHitTooth(e.clientX, e.clientY);
+    }
+
+    function endSwipeTeeth() {
+      AppState.isSwipingTeeth = false;
+    }
+
+    function checkPointHitTooth(x, y) {
+      const el = document.elementFromPoint(x, y);
+      if (!el) return;
+      const toothGroup = el.closest('[data-wiggle-key]');
+      if (toothGroup) {
+        const key = toothGroup.getAttribute('data-wiggle-key');
+        if (key && (AppState.toothStates[key] || 'baby') === 'baby') {
+          replaceSingleTooth(key, x, y);
+        }
+      }
+    }
+
+    function clearStage2Timers() {
+      AppState.growTimers.forEach(t => clearTimeout(t));
+      AppState.growTimers = [];
+    }
+
+    function activateGrowMolars() {
+      clearStage2Timers();
+      ALL_20_TEETH.forEach(k => {
+        AppState.toothStates[k] = 'grown';
+        if (!AppState.shedOrder.includes(k)) AppState.shedOrder.push(k);
+      });
+      AppState.jawExpanded6 = true;
+      AppState.molar6Visible = true;
+      AppState.molar6Revealed = true;
+
+      // 第 1 步：先切換到恆齒牙弓，並透過下一幀觸發「嘴巴 3 秒平滑慢慢撐大」動畫
+      AppState.jawExpanded12 = false;
+      AppState.molar12Visible = false;
+      AppState.molar12Revealed = false;
+      AppState.stage2Phase = 'grown';
+      renderStage2(document.getElementById('stage-container'));
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          AppState.jawExpanded12 = true;
+          const uBox = document.getElementById('stage2-upper-box');
+          const lBox = document.getElementById('stage2-lower-box');
+          if (uBox) uBox.classList.add('jaw-scale-12');
+          if (lBox) lBox.classList.add('jaw-scale-12');
+        });
+      });
+
+      // 第 2 步：等 3 秒嘴巴完全變大後，再讓後 4 顆藍色「12歲齒」緩慢冒出長大
+      const m12GrowTimer = setTimeout(() => {
+        AppState.molar12Visible = true;
+        if (AppState.stage === 2 && AppState.stage2Phase === 'grown') {
+          renderStage2(document.getElementById('stage-container'));
+        }
+        const m12DoneTimer = setTimeout(() => {
+          AppState.molar12Revealed = true;
+        }, 1300);
+        AppState.growTimers.push(m12DoneTimer);
+      }, 3000);
+      AppState.growTimers.push(m12GrowTimer);
+    }
+
+    function toggleWisdomTeeth() {
+      AppState.showWisdom = !AppState.showWisdom;
+      renderStage2(document.getElementById('stage-container'));
+    }
+
+    function resetStage2() {
+      clearStage2Timers();
+      AppState.stage2Phase = 'wiggle';
+      AppState.toothStates = {};
+      AppState.shedOrder = [];
+      AppState.jawExpanded6 = false;
+      AppState.molar6Visible = false;
+      AppState.molar6Revealed = false;
+      AppState.jawExpanded12 = false;
+      AppState.molar12Visible = false;
+      AppState.molar12Revealed = false;
+      AppState.showWisdom = false;
+      renderStage2(document.getElementById('stage-container'));
+    }
+
+    /* ==========================================================================
+       6. 關卡 3：小組大挑戰——牙齒分類對對碰 (1～6 號同學輪流作答)
+       ========================================================================== */
+    function renderStage3(container) {
+      const total = AppState.cards.length;
+      const isDone = AppState.cardIdx >= total;
+      const card = AppState.cards[AppState.cardIdx];
+      const currentStudentNum = AppState.cardIdx + 1;
+
+      container.innerHTML = `
+        <div class="stage3-wrapper">
+          <div class="stage3-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="badge-pill" style="margin: 0;">關卡 3：分類對對碰</span>
+              <h2 style="font-size: 20px; font-weight: 900; margin: 0; color: #1E3A5F;">
+                ${!isDone
+                  ? `輪到 <span style="background:#FF8A9B; color:#FFFFFF; padding:2px 12px; border-radius:12px;">第 ${currentStudentNum} 號同學</span> 作答！`
+                  : '1～6 號同學全部挑戰完成！'}
+              </h2>
+            </div>
+            <div style="background: #E0F2FE; color: #0369A1; font-weight: 900; padding: 6px 16px; border-radius: 16px; font-size: 16px;">
+              ⭐ 第 ${Math.min(currentStudentNum, total)} / ${total} 題
+            </div>
+          </div>
+
+          <div class="arena-grid">
+            <!-- 左側陣營：乳齒小家庭 -->
+            <div id="zone-baby" class="basket-zone basket-baby" onclick="onZoneTap('baby')">
+              <div class="basket-title" style="background: #0284C7;">乳齒小家庭<br/><span style="font-size: 16px;">（20 顆）</span></div>
+              <div style="font-size: 64px;">🧺</div>
+              <div style="text-align: center;">
+                <div style="font-size: 15px; font-weight: 900; color: #0369A1;">拖進這裡，或點這裡放入</div>
+                <div style="margin-top: 6px; background: #FFFFFF; color: #0284C7; font-weight: 900; padding: 4px 14px; border-radius: 999px; font-size: 14px;">
+                  已收集 ${AppState.babyScore} 顆星星 ⭐
+                </div>
+              </div>
+            </div>
+
+            <!-- 中間題目卡片區 -->
+            <div class="card-slot">
+              ${!isDone ? `
+                <div style="background: #FF8A9B; color: #FFFFFF; font-weight: 900; font-size: 17px; padding: 6px 20px; border-radius: 999px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(255, 138, 155, 0.35);">
+                  🙋 請 ${currentStudentNum} 號同學回答第 ${currentStudentNum} 題
+                </div>
+                <div id="active-topic-card"
+                     class="topic-card ${AppState.cardSelected ? 'selected' : ''}"
+                     onpointerdown="onCardPointerDown(event)">
+                  <div class="topic-card-icon">${card.icon}</div>
+                  <div class="topic-card-text">${card.text}</div>
+                </div>
+                <div id="stage3-feedback" class="feedback-pill">
+                  👆 請 ${currentStudentNum} 號同學拖進左右陣營，或先點卡片再點陣營
+                </div>
+              ` : `
+                <div class="pop-in" style="background: #FEF3C7; border: 4px solid #F59E0B; border-radius: 28px; padding: 26px; text-align: center;">
+                  <div style="font-size: 64px; margin-bottom: 8px;">🏆</div>
+                  <div style="font-size: 24px; font-weight: 900; color: #92400E;">全組挑戰成功！</div>
+                </div>
+              `}
+            </div>
+
+            <!-- 右側陣營：恆齒大家庭 -->
+            <div id="zone-perm" class="basket-zone basket-perm" onclick="onZoneTap('perm')">
+              <div class="basket-title" style="background: #059669;">恆齒大家庭<br/><span style="font-size: 16px;">（28～32 顆）</span></div>
+              <div style="font-size: 64px;">🧺</div>
+              <div style="text-align: center;">
+                <div style="font-size: 15px; font-weight: 900; color: #047857;">拖進這裡，或點這裡放入</div>
+                <div style="margin-top: 6px; background: #FFFFFF; color: #059669; font-weight: 900; padding: 4px 14px; border-radius: 999px; font-size: 14px;">
+                  已收集 ${AppState.permScore} 顆星星 ⭐
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 15px; font-weight: 700; color: #4A769E;">💡 小提示：1～6 號同學每人輪流回答一題，答對換下一號同學！</span>
+            <button class="btn-3d btn-secondary" style="padding: 8px 16px; font-size: 14px;" onclick="resetStage3()">🔄 重新開始挑戰</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 原生 Pointer Events 拖曳系統 (徹底解決 iPad Safari HTML5 Drag & Drop 失效問題)
+    const CardDrag = {
+      active: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      moved: false
+    };
+
+    function onCardPointerDown(e) {
+      if (AppState.cardLock || AppState.cardIdx >= AppState.cards.length) return;
+      const cardEl = document.getElementById('active-topic-card');
+      if (!cardEl) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      CardDrag.active = true;
+      CardDrag.pointerId = e.pointerId;
+      CardDrag.startX = e.clientX;
+      CardDrag.startY = e.clientY;
+      CardDrag.moved = false;
+
+      try {
+        cardEl.setPointerCapture(e.pointerId);
+      } catch (err) {}
+
+      cardEl.style.transition = 'none';
+      cardEl.style.cursor = 'grabbing';
+
+      const handleMove = (ev) => {
+        if (!CardDrag.active || ev.pointerId !== CardDrag.pointerId) return;
+        const dx = ev.clientX - CardDrag.startX;
+        const dy = ev.clientY - CardDrag.startY;
+        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+          CardDrag.moved = true;
+        }
+        cardEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.045}deg) scale(1.06)`;
+
+        // 即時偵測卡片中心點是否進入左右陣營並給予發光提示
+        const cRect = cardEl.getBoundingClientRect();
+        const cx = cRect.left + cRect.width / 2;
+        const cy = cRect.top + cRect.height / 2;
+        const babyZone = document.getElementById('zone-baby');
+        const permZone = document.getElementById('zone-perm');
+
+        if (babyZone && permZone) {
+          const bRect = babyZone.getBoundingClientRect();
+          const pRect = permZone.getBoundingClientRect();
+          babyZone.classList.toggle('drag-hover', isPointInRect(cx, cy, bRect));
+          permZone.classList.toggle('drag-hover', isPointInRect(cx, cy, pRect));
+        }
+      };
+
+      const handleEnd = (ev) => {
+        if (!CardDrag.active || ev.pointerId !== CardDrag.pointerId) return;
+        CardDrag.active = false;
+        cardEl.removeEventListener('pointermove', handleMove);
+        cardEl.removeEventListener('pointerup', handleEnd);
+        cardEl.removeEventListener('pointercancel', handleEnd);
+
+        const babyZone = document.getElementById('zone-baby');
+        const permZone = document.getElementById('zone-perm');
+        if (babyZone) babyZone.classList.remove('drag-hover');
+        if (permZone) permZone.classList.remove('drag-hover');
+
+        // 若未移動則視為「點擊選中卡片」
+        if (!CardDrag.moved) {
+          cardEl.style.transform = '';
+          AppState.cardSelected = !AppState.cardSelected;
+          renderStage3(document.getElementById('stage-container'));
+          return;
+        }
+
+        // 計算卡片中心點重疊碰撞 (BoundingClientRect)
+        const cRect = cardEl.getBoundingClientRect();
+        const cx = cRect.left + cRect.width / 2;
+        const cy = cRect.top + cRect.height / 2;
+
+        if (babyZone && isPointInRect(cx, cy, babyZone.getBoundingClientRect())) {
+          evaluateCardDrop('baby');
+        } else if (permZone && isPointInRect(cx, cy, permZone.getBoundingClientRect())) {
+          evaluateCardDrop('perm');
+        } else {
+          // 未放入陣營：平滑彈回中央原位
+          cardEl.style.transition = 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          cardEl.style.transform = '';
+          cardEl.style.cursor = 'grab';
+        }
+      };
+
+      cardEl.addEventListener('pointermove', handleMove);
+      cardEl.addEventListener('pointerup', handleEnd);
+      cardEl.addEventListener('pointercancel', handleEnd);
+    }
+
+    function isPointInRect(x, y, rect) {
+      // 放寬左右判定邊界 16px，讓 6 歲兒童拖曳更容易成功放進
+      return (
+        x >= rect.left - 16 &&
+        x <= rect.right + 16 &&
+        y >= rect.top - 16 &&
+        y <= rect.bottom + 16
+      );
+    }
+
+    // 點擊左右陣營也可完成分類 (雙模式操作)
+    function onZoneTap(zoneType) {
+      if (AppState.cardLock || AppState.cardIdx >= AppState.cards.length) return;
+      evaluateCardDrop(zoneType);
+    }
+
+    function evaluateCardDrop(chosenType) {
+      if (AppState.cardLock) return;
+      const currentCard = AppState.cards[AppState.cardIdx];
+      if (!currentCard) return;
+
+      const cardEl = document.getElementById('active-topic-card');
+
+      if (currentCard.target === chosenType) {
+        // 答對：鎖定避免連點，播放飛入陣營動畫
+        AppState.cardLock = true;
+
+        if (cardEl) {
+          const flyX = chosenType === 'baby' ? -260 : 260;
+          cardEl.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+          cardEl.style.transform = `translate(${flyX}px, 0px) scale(0.25)`;
+          cardEl.style.opacity = '0';
+        }
+
+        setTimeout(() => {
+          if (chosenType === 'baby') AppState.babyScore++;
+          else AppState.permScore++;
+
+          AppState.cardIdx++;
+          AppState.cardSelected = false;
+          AppState.cardLock = false;
+          renderStage3(document.getElementById('stage-container'));
+
+          if (AppState.cardIdx >= AppState.cards.length) {
+            setTimeout(() => {
+              launchConfetti();
+              showModal({
+                emoji: '🏆🎖️',
+                title: '恭喜獲得「護牙小衛士」獎盃！',
+                body: `1～6 號同學超棒！6 題全部答對了！<br/>
+                       🔹 <strong>乳齒</strong>：有 <strong>20 顆</strong>，長大會全部換掉<br/>
+                       🔹 <strong>恆齒</strong>：有 <strong>28～32 顆</strong>，一輩子只有一次，每天都要認真刷牙喔！`,
+                btnText: '🔄 再玩一次',
+                onConfirm: () => restartEntireApp()
+              });
+            }, 300);
+          }
+        }, 340);
+      } else {
+        // 答錯：溫和震動並彈回原位，不扣分
+        const fb = document.getElementById('stage3-feedback');
+        if (cardEl) {
+          cardEl.style.transition = 'transform 0.22s ease';
+          cardEl.style.transform = '';
+          cardEl.classList.remove('shake-anim');
+          void cardEl.offsetWidth; // 觸發重繪重播震動
+          cardEl.classList.add('shake-anim');
+        }
+        if (fb) {
+          fb.textContent = `🤔 ${AppState.cardIdx + 1} 號同學再想想！試試看另一個陣營吧！`;
+          fb.classList.add('error');
+        }
+      }
+    }
+
+    function resetStage3() {
+      AppState.cardIdx = 0;
+      AppState.cardSelected = false;
+      AppState.babyScore = 0;
+      AppState.permScore = 0;
+      AppState.cardLock = false;
+      renderStage3(document.getElementById('stage-container'));
+    }
+
+    function restartEntireApp() {
+      clearStage2Timers();
+      AppState.countedSet.clear();
+      AppState.countedOrder = {};
+      AppState.stage1ModalShown = false;
+      AppState.stage2Phase = 'wiggle';
+      AppState.toothStates = {};
+      AppState.shedOrder = [];
+      AppState.jawExpanded6 = false;
+      AppState.molar6Visible = false;
+      AppState.molar6Revealed = false;
+      AppState.jawExpanded12 = false;
+      AppState.molar12Visible = false;
+      AppState.molar12Revealed = false;
+      AppState.showWisdom = false;
+      AppState.cardIdx = 0;
+      AppState.cardSelected = false;
+      AppState.babyScore = 0;
+      AppState.permScore = 0;
+      AppState.cardLock = false;
+      goToStage(1);
+    }
+
+    /* ==========================================================================
+       8. 彈窗與撒花慶祝系統
+       ========================================================================== */
+    function showModal({ emoji, title, body, btnText, onConfirm }) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      document.getElementById('modal-emoji').textContent = emoji;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = body;
+
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = btnText;
+      btn.onclick = () => {
+        closeModal();
+        if (onConfirm) onConfirm();
+      };
+
+      box.classList.remove('pop-in');
+      void box.offsetWidth;
+      box.classList.add('pop-in');
+      overlay.classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('show');
+    }
+
+    function launchConfetti() {
+      const colors = ['#FF8A9B', '#FBBF24', '#34D399', '#38BDF8', '#A78BFA'];
+      for (let i = 0; i < 48; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3200);
+      }
+    }
+
+    // 防止 iPad Safari 雙指縮放手勢
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+    // 啟動首頁
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStage();
+    });
+  </script>
+</body>
+</html>
