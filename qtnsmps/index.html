@@ -4,137 +4,75 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QTN聯校數學資源庫 | QTN-Joint-School Mathematics Resource Hub</title>
-  
-  <!-- 網站小圖示 (Favicon) -->
   <link rel="icon" type="image/jpeg" href="./logo0.jpg" />
-
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          colors: {
-            page:    '#F5F5F7',
-            surface: '#FFFFFF',
-            text:    '#1D1D1F',
-            muted:   '#86868B',
-            border:  '#D2D2D7',
-            pine:    '#1A2352',
-            mint:    '#2C3A73',
-            peach:   '#C42127',
-            gold:    '#DDB52A',
-          },
-          fontFamily: {
-            sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-          boxShadow: {
-            'apple': '0 4px 24px rgba(0, 0, 0, 0.04)',
-            'float': '0 20px 40px rgba(26, 35, 82, 0.15)',
-          },
+          colors: { page:'#F5F5F7', surface:'#FFFFFF', text:'#1D1D1F', muted:'#86868B', border:'#D2D2D7', pine:'#1A2352', mint:'#2C3A73', peach:'#C42127', gold:'#DDB52A' },
+          fontFamily: { sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          boxShadow: { apple:'0 4px 24px rgba(0,0,0,0.04)', float:'0 20px 40px rgba(26,35,82,0.15)' }
         }
       }
     }
   </script>
-
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body { background-color: #F5F5F7; color: #1D1D1F; font-family: 'Noto Sans TC', sans-serif; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;}
-    
-    .glass { background: rgba(255, 255, 255, 0.88); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+    body { background: #F5F5F7; color: #1D1D1F; font-family: 'Noto Sans TC', sans-serif; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    .glass { background: rgba(255,255,255,0.88); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #D2D2D7; border-radius: 10px; }
-    
     input:focus, textarea:focus, select:focus { outline: 2px solid #1A2352; outline-offset: -1px; }
-
     .page-section { display: none; flex: 1; }
-    .page-section.active { display: block; animation: fadeIn 0.35s ease forwards; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .artwork-card { transition: all 0.28s ease; }
+    .page-section.active { display: block; animation: fadeIn .35s ease forwards; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    .artwork-card, .school-logo-chip { transition: all .25s ease; }
     .artwork-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(0,0,0,0.06); }
-
-    /* 高清晰年級標籤 */
-    .tag-g1 { background: #E0F2FE; color: #0284C7; } 
-    .tag-g2 { background: #FCE7F3; color: #DB2777; } 
-    .tag-g3 { background: #FEF3C7; color: #D97706; } 
-    .tag-g4 { background: #DCFCE7; color: #16A34A; } 
-    .tag-g5 { background: #F3E8FF; color: #9333EA; } 
-    .tag-g6 { background: #FFEDD5; color: #EA580C; } 
-    
-    .grade-btn, .cat-btn, .stage-btn { transition: all 0.2s ease; border: 2px solid transparent; }
-    .grade-btn.active { border-color: #1A2352; transform: scale(1.04); font-weight: bold; }
-    .cat-btn.active { border-color: #C42127; color: #C42127; transform: scale(1.04); font-weight: bold; background-color: #FEF2F2; }
-    .stage-btn.active { border-color: #D97706; color: #B45309; transform: scale(1.04); font-weight: bold; background-color: #FEF3C7; }
-
-    /* 學校校章篩選互動 */
-    .school-logo-chip { transition: all 0.25s ease; }
-    .school-logo-chip:hover { transform: translateY(-3px); }
-    .school-logo-chip.active { border-color: #1A2352; background-color: #EEF2FF; box-shadow: 0 6px 16px rgba(26, 35, 82, 0.14); transform: translateY(-2px); }
-
-    #htmlCode, .code-viewer { font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.6; background-color: #1E1E1E; color: #D4D4D4; resize: none; }
-    
-    #profilePanel { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .school-logo-chip:hover { transform: translateY(-2px); }
+    .school-logo-chip.active { border-color: #1A2352; background: #EEF2FF; box-shadow: 0 6px 16px rgba(26,35,82,0.14); }
+    .tag-g1 { background:#E0F2FE; color:#0284C7; } .tag-g2 { background:#FCE7F3; color:#DB2777; } .tag-g3 { background:#FEF3C7; color:#D97706; }
+    .tag-g4 { background:#DCFCE7; color:#16A34A; } .tag-g5 { background:#F3E8FF; color:#9333EA; } .tag-g6 { background:#FFEDD5; color:#EA580C; }
+    #htmlCode, .code-viewer { font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.6; background: #1E1E1E; color: #D4D4D4; resize: none; }
+    #profilePanel { transition: transform .4s cubic-bezier(.16,1,.3,1); }
     #toast.show { opacity: 1; transform: translateY(0); }
     #toast.hide { opacity: 0; transform: translateY(20px); pointer-events: none; }
   </style>
 </head>
-
 <body>
 
-<!-- ① 頂部導覽列 (最小高度配合 185x60 Logo) -->
+<!-- ① 頂部導覽列 -->
 <header class="sticky top-0 z-40 glass border-b border-border">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 min-h-[76px] sm:min-h-[84px] py-2 flex items-center justify-between gap-2 sm:gap-4">
-    
-    <!-- 左側：QTN Logo (固定最小 185x60px 不可縮小，桌機版可等比例放大) + 桌機標題 -->
-    <button onclick="showSection('gallery')" class="flex items-center gap-3 group shrink-0 text-left">
+    <button onclick="showSection('gallery')" class="flex items-center gap-3 shrink-0 text-left">
       <div class="w-[185px] h-[60px] sm:w-[215px] sm:h-[70px] rounded-xl bg-white flex items-center justify-center border border-border/80 shadow-sm overflow-hidden shrink-0 p-1">
-        <img src="./logo0.jpg" alt="QTN聯校數學資源庫" class="w-full h-full object-contain object-center" onerror="this.src='https://via.placeholder.com/185x60?text=QTN+Maths'" />
+        <img src="./logo0.jpg" alt="QTN聯校數學資源庫" class="w-full h-full object-contain" onerror="this.src='https://via.placeholder.com/185x60?text=QTN+Maths'" />
       </div>
-      <!-- 手機版隱藏冗長副標題以免擠壓 185px Logo，桌機版完整顯示 -->
       <div class="hidden xl:block leading-tight">
         <span class="font-bold text-[17px] text-text block">QTN聯校數學資源庫</span>
         <span class="text-peach text-[10px] font-bold uppercase tracking-wider block">QTN-Joint-School Mathematics Resource Hub</span>
       </div>
     </button>
 
-    <!-- 中間：桌機版年級快捷篩選 -->
-    <div id="headerFilters" class="hidden lg:flex items-center gap-1.5">
-      <button onclick="filterGallery('全部',this)" class="grade-nav-btn px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold bg-text text-white transition-all">全部</button>
-      <button onclick="filterGallery('一年級',this)" class="grade-nav-btn px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-muted hover:bg-gray-200 transition-all">小一</button>
-      <button onclick="filterGallery('二年級',this)" class="grade-nav-btn px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-muted hover:bg-gray-200 transition-all">小二</button>
-      <button onclick="filterGallery('三年級',this)" class="grade-nav-btn px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-muted hover:bg-gray-200 transition-all">小三</button>
-      <button onclick="filterGallery('四年級',this)" class="grade-nav-btn px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-muted hover:bg-gray-200 transition-all">小四</button>
-      <button onclick="filterGallery('五年級',this)" class="grade-nav-btn px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-muted hover:bg-gray-200 transition-all">小五</button>
-      <button onclick="filterGallery('六年級',this)" class="grade-nav-btn px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-muted hover:bg-gray-200 transition-all">小六</button>
-    </div>
+    <div id="headerFilters" class="hidden lg:flex items-center gap-1.5"></div>
 
-    <!-- 右側：操作區 -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <!-- 未登入提示按鈕 -->
-      <div id="navGuest" class="flex items-center">
-        <button onclick="showSection('auth')" class="text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-full bg-pine text-white hover:bg-mint font-bold shadow-sm">
-          學校登入
-        </button>
-      </div>
-      <!-- 已登入操作 -->
+      <div id="navGuest"><button onclick="showSection('auth')" class="text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-full bg-pine text-white hover:bg-mint font-bold shadow-sm">學校登入</button></div>
       <div id="navUser" class="hidden items-center gap-2 sm:gap-3">
-        <button onclick="showSection('upload')" class="text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-full bg-pine text-white hover:bg-mint font-bold flex items-center gap-1 shadow-sm shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          <span>發佈</span>
+        <button onclick="showSection('upload')" class="text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-full bg-pine text-white hover:bg-mint font-bold flex items-center gap-1.5 shadow-sm shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg><span>發佈</span>
         </button>
-        <button onclick="openProfilePanel()" class="flex items-center gap-2 pl-2 sm:pl-3 border-l border-border hover:opacity-80 transition-opacity shrink-0" title="本校作品庫與登出">
+        <button onclick="openProfilePanel()" class="flex items-center gap-2 pl-2 sm:pl-3 border-l border-border hover:opacity-80 shrink-0" title="管理作品與登出">
           <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-border flex items-center justify-center overflow-hidden shadow-sm p-0.5">
             <img id="navSchoolLogo" src="./logo1.jpg" alt="校章" class="w-full h-full object-contain" />
           </div>
           <div class="hidden md:block text-left leading-tight">
-            <span class="text-xs font-bold text-text block max-w-[130px] truncate" id="navSchoolName">學校名稱</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-text block max-w-[125px] truncate" id="navSchoolName">學校名稱</span>
+              <span id="navAdminBadge" class="hidden px-1.5 py-0.5 rounded bg-gold/25 text-pine text-[9px] font-bold">管理員</span>
+            </div>
             <span class="text-[10px] text-muted font-medium" id="navSchoolCode">QTN</span>
           </div>
         </button>
@@ -145,238 +83,185 @@
 
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 flex flex-col">
 
-  <!-- 【區塊 A：教師登入系統（不開放註冊）】 -->
+  <!-- 【A：教師登入（直接以電郵登入 + 忘記密碼）】 -->
   <section id="section-auth" class="page-section">
     <div class="max-w-md mx-auto mt-4 sm:mt-8 w-full">
       <div class="text-center mb-6 sm:mb-8">
-        <div class="inline-block px-3 py-1 rounded-full bg-pine/10 text-pine text-[11px] font-bold tracking-wider uppercase mb-3">
-          QTN-Joint-School Mathematics Resource Hub
-        </div>
+        <span class="inline-block px-3 py-1 rounded-full bg-pine/10 text-pine text-[11px] font-bold tracking-wider uppercase mb-3">QTN-Joint-School Mathematics Resource Hub</span>
         <h1 class="text-2xl sm:text-3xl font-bold text-text mb-2">QTN聯校數學資源庫</h1>
-        <p class="text-xs sm:text-sm text-muted">請使用獲發配的學校專屬帳號與密碼登入系統</p>
+        <p class="text-xs sm:text-sm text-muted">請使用學校電郵與密碼登入系統</p>
       </div>
-      
-      <div class="bg-surface rounded-2xl shadow-apple p-6 sm:p-8 border border-border/50">
-        <div id="loginForm" class="space-y-4 sm:space-y-5">
-          <div>
-            <label class="text-xs font-bold text-muted mb-1.5 block">學校帳號名稱 <span class="text-pine">(例如：QTNSMPS)</span></label>
-            <input type="text" id="loginAccount" placeholder="請輸入學校帳號" autocomplete="username"
-              onkeydown="if(event.key==='Enter') handleLogin()"
-              class="w-full px-4 py-3 rounded-xl border border-border bg-page text-sm focus:bg-white uppercase"/>
-          </div>
-          <div>
-            <label class="text-xs font-bold text-muted mb-1.5 block">登入密碼</label>
-            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"
-              onkeydown="if(event.key==='Enter') handleLogin()"
-              class="w-full px-4 py-3 rounded-xl border border-border bg-page text-sm focus:bg-white"/>
-          </div>
-          <div id="loginError" class="hidden text-peach text-xs sm:text-sm font-bold bg-red-50 px-3 py-2.5 rounded-xl border border-red-100"></div>
-          <button onclick="handleLogin()" id="loginSubmitBtn" class="w-full py-3.5 bg-pine text-white rounded-xl text-sm font-bold hover:bg-mint shadow-sm transition-all">
-            登入資源庫
-          </button>
+      <div class="bg-surface rounded-2xl shadow-apple p-6 sm:p-8 border border-border/50 space-y-4 sm:space-y-5">
+        <div>
+          <label class="text-xs font-bold text-muted mb-1.5 block">學校電郵</label>
+          <input type="email" id="loginAccount" placeholder="例如：maths@saumingps.edu.hk" autocomplete="email" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full px-4 py-3 rounded-xl border border-border bg-page text-sm focus:bg-white"/>
         </div>
-
-        <!-- 意見及支援提示區 -->
-        <div class="mt-6 pt-5 border-t border-border/70 text-center">
-          <p class="text-xs text-muted leading-relaxed">
-            如有任何意見及支援服務請電郵至<br/>
-            <a href="mailto:maths@saumingps.edu.hk" class="text-pine font-bold underline hover:text-peach transition-colors">maths@saumingps.edu.hk</a>
-          </p>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-muted">登入密碼</label>
+            <button type="button" onclick="handleForgotPassword()" class="text-xs font-bold text-pine hover:text-peach underline transition-colors">忘記密碼？</button>
+          </div>
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full px-4 py-3 rounded-xl border border-border bg-page text-sm focus:bg-white"/>
+        </div>
+        <div id="loginError" class="hidden text-peach text-xs sm:text-sm font-bold bg-red-50 px-3 py-2.5 rounded-xl border border-red-100"></div>
+        <div id="loginSuccess" class="hidden text-emerald-800 text-xs sm:text-sm font-bold bg-emerald-50 px-3 py-2.5 rounded-xl border border-emerald-200"></div>
+        <button onclick="handleLogin()" id="loginSubmitBtn" class="w-full py-3.5 bg-pine text-white rounded-xl text-sm font-bold hover:bg-mint shadow-sm">登入資源庫</button>
+        <div class="pt-5 border-t border-border/70 text-center text-xs text-muted leading-relaxed">
+          如有任何意見及支援服務請電郵至<br/>
+          <a href="mailto:maths@saumingps.edu.hk" class="text-pine font-bold underline hover:text-peach">maths@saumingps.edu.hk</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 【區塊 B：發佈與編輯】 -->
+  <!-- 【B：發佈與編輯】 -->
   <section id="section-upload" class="page-section">
-    <div class="w-full mx-auto">
-      <div class="flex items-center gap-2 mb-4 sm:mb-6 flex-wrap">
-        <button onclick="showSection('gallery')" class="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center text-muted shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
-        </button>
-        <h2 class="text-xl sm:text-2xl font-bold text-text" id="uploadPageTitle">發佈新教材網頁</h2>
-        <span class="inline-block text-xs sm:text-sm text-peach font-bold sm:ml-3 bg-red-50 px-3 sm:px-4 py-1.5 rounded-full animate-pulse border border-red-100 shadow-sm mt-2 sm:mt-0">
-          💡 溫馨提示：填寫完畢後，請滑至最下方點擊「儲存並發佈」
-        </span>
+    <div class="flex items-center gap-2.5 mb-4 sm:mb-6 flex-wrap">
+      <button type="button" onclick="showSection('gallery')" class="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center text-muted shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <h2 class="text-xl sm:text-2xl font-bold text-text" id="uploadPageTitle">發佈新教材網頁</h2>
+      <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-peach font-bold sm:ml-2 bg-red-50 px-3.5 py-1.5 rounded-full border border-red-100 shadow-sm">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        溫馨提示：填寫完畢後，請滑至最下方點擊「儲存並發佈」
+      </span>
+    </div>
+
+    <div class="bg-surface rounded-2xl shadow-apple border border-border/50 overflow-hidden">
+      <div class="px-4 sm:px-6 py-3 bg-pine text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0"><img id="uploadSchoolLogo" src="./logo1.jpg" alt="學校" class="w-full h-full object-contain"/></div>
+          <span class="text-xs sm:text-sm font-bold truncate" id="uploadSchoolBannerText">發佈學校：秀明小學</span>
+        </div>
+        <span id="uploadFileSizeBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/15 shrink-0">代碼大小：0 KB</span>
       </div>
 
-      <div class="bg-surface rounded-2xl shadow-apple border border-border/50 overflow-hidden">
-        <!-- 當前發佈學校顯示條 -->
-        <div class="px-4 sm:px-6 py-3 bg-pine text-white flex items-center gap-3">
-          <div class="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0">
-            <img id="uploadSchoolLogo" src="./logo1.jpg" alt="學校" class="w-full h-full object-contain"/>
+      <div class="p-4 sm:p-6 border-b border-border bg-gray-50 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+        <div class="space-y-4">
+          <div>
+            <label class="text-sm font-bold text-text mb-1.5 block">1. 作品名稱 <span class="text-peach">*</span></label>
+            <input type="text" id="artworkTitle" oninput="markFormDirty()" placeholder="例如：互動幾何計算器" class="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm"/>
           </div>
-          <span class="text-xs sm:text-sm font-bold" id="uploadSchoolBannerText">發佈學校：秀明小學</span>
-        </div>
-
-        <div class="p-4 sm:p-6 border-b border-border bg-gray-50 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-          <!-- 左半部表單 -->
-          <div class="space-y-4 sm:space-y-5">
-            <div>
-              <label class="text-sm font-bold text-text mb-2 block">1. 作品名稱 <span class="text-peach">*</span></label>
-              <input type="text" id="artworkTitle" placeholder="例如：互動幾何計算器" class="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm"/>
+          <div>
+            <label class="text-sm font-bold text-text mb-1.5 block">2. 教師署名 <span class="text-peach">*</span></label>
+            <div class="relative flex items-center">
+              <input type="text" id="teacherName" oninput="markFormDirty()" placeholder="請輸入您的姓氏或名字（例如：陳大文）" class="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm pr-16"/>
+              <span class="absolute right-4 text-sm font-bold text-pine pointer-events-none">老師</span>
             </div>
-
-            <div>
-              <label class="text-sm font-bold text-text mb-2 block">2. 教師署名 <span class="text-peach">*</span></label>
-              <div class="relative flex items-center">
-                <input type="text" id="teacherName" placeholder="請輸入您的姓氏或名字（例如：陳大文）" class="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm pr-16"/>
-                <span class="absolute right-4 text-sm font-bold text-pine pointer-events-none">老師</span>
-              </div>
-              <p class="text-xs text-muted mt-1">因各校共用一個登入帳號，請填寫您的名稱以便識別。</p>
-            </div>
-
-            <div>
-              <label class="text-sm font-bold text-text mb-2 block">3. 跳轉連結 <span class="text-pine text-xs font-medium">(選填)</span></label>
-              <input type="url" id="artworkUrl" placeholder="若留空，將自動為您的 HTML 生成專屬獨立網頁" class="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm"/>
-              <p class="text-xs text-muted mt-1">若您有貼上 HTML 代碼且此處留空，系統會自動產生一組獨立網址。</p>
-            </div>
+            <p class="text-xs text-muted mt-1">因各校共用一個登入帳號，請填寫作者名稱以便識別。</p>
           </div>
-
-          <!-- 右半部標籤選擇 -->
-          <div class="space-y-4 sm:space-y-5">
-            <div>
-              <label class="text-sm font-bold text-text mb-2 block">4. 適用年級 <span class="text-peach">*</span></label>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="selectGrade(this,'一年級')" class="grade-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">一年級</button>
-                <button type="button" onclick="selectGrade(this,'二年級')" class="grade-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">二年級</button>
-                <button type="button" onclick="selectGrade(this,'三年級')" class="grade-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">三年級</button>
-                <button type="button" onclick="selectGrade(this,'四年級')" class="grade-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">四年級</button>
-                <button type="button" onclick="selectGrade(this,'五年級')" class="grade-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">五年級</button>
-                <button type="button" onclick="selectGrade(this,'六年級')" class="grade-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">六年級</button>
-              </div>
-              <input type="hidden" id="selectedGrade" />
-              <input type="hidden" id="editingWorkId" />
-            </div>
-
-            <div>
-              <label class="text-sm font-bold text-text mb-2 block">5. 所屬數學範疇 <span class="text-peach">*</span></label>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="selectCategory(this,'數範疇(N)')" class="cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">數範疇(N)</button>
-                <button type="button" onclick="selectCategory(this,'度量範疇(M)')" class="cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">度量範疇(M)</button>
-                <button type="button" onclick="selectCategory(this,'圖形與空間範疇(S)')" class="cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">圖形與空間範疇(S)</button>
-                <button type="button" onclick="selectCategory(this,'數據處理範疇(D)')" class="cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">數據處理範疇(D)</button>
-                <button type="button" onclick="selectCategory(this,'代數範疇(A)')" class="cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">代數範疇(A)</button>
-              </div>
-              <input type="hidden" id="selectedCategory" />
-            </div>
-
-            <div>
-              <label class="text-sm font-bold text-text mb-2 block">6. 教學階段 <span class="text-pine text-xs font-medium">(選填，可單選或多選)</span></label>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="toggleStage(this,'預習')" class="stage-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">預習</button>
-                <button type="button" onclick="toggleStage(this,'課堂活動')" class="stage-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">課堂活動</button>
-                <button type="button" onclick="toggleStage(this,'課後延伸')" class="stage-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm bg-white border-border text-muted shadow-sm">課後延伸</button>
-              </div>
-            </div>
+          <div>
+            <label class="text-sm font-bold text-text mb-1.5 block">3. 跳轉連結 <span class="text-pine text-xs font-medium">(選填)</span></label>
+            <input type="url" id="artworkUrl" oninput="markFormDirty()" placeholder="若留空，將自動為您的 HTML 生成專屬獨立網頁" class="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-sm sm:text-base shadow-sm"/>
+            <p class="text-xs text-muted mt-1">若您有貼上 HTML 代碼且此處留空，系統會自動產生一組獨立網址。</p>
           </div>
         </div>
-
-        <!-- HTML 代碼編輯與即時預覽 -->
-        <div class="flex flex-col lg:flex-row h-auto lg:h-[580px]">
-          <div class="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-border min-h-[300px]">
-            <div class="px-4 py-2 bg-pine text-white text-xs font-bold flex justify-between items-center tracking-wider">
-              <span><span class="text-peach">●</span> <span class="text-gold">●</span> <span class="text-green-400">●</span> HTML 代碼編輯區</span>
-              <div>
-                <input type="file" id="htmlFileInput" accept=".html,.htm" class="hidden" onchange="handleFileUpload(event)">
-                <button type="button" onclick="document.getElementById('htmlFileInput').click()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded transition-colors flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                  上傳 HTML 檔
-                </button>
-              </div>
-            </div>
-            <textarea id="htmlCode" oninput="updateLivePreview()" class="flex-1 w-full p-3 sm:p-5 focus:outline-none min-h-[250px] lg:min-h-0" placeholder="<!DOCTYPE html><html><body><h1>輸入代碼</h1></body></html>"></textarea>
+        <div class="space-y-4">
+          <div>
+            <label class="text-sm font-bold text-text mb-1.5 block">4. 適用年級 <span class="text-peach">*</span></label>
+            <div id="uploadGrades" class="flex flex-wrap gap-2"></div>
+            <input type="hidden" id="selectedGrade" /><input type="hidden" id="editingWorkId" />
           </div>
-          <div class="flex-1 flex flex-col bg-white min-h-[300px]">
-            <div class="px-4 py-2 bg-gray-100 border-b border-border text-xs font-bold text-muted flex items-center gap-2">
-              <svg class="w-4 h-4 text-pine" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              即時預覽
-            </div>
-            <div class="flex-1 overflow-hidden relative">
-              <iframe id="livePreviewIframe" sandbox="allow-scripts allow-same-origin" class="absolute inset-0 w-full h-full border-none bg-white"></iframe>
-            </div>
+          <div>
+            <label class="text-sm font-bold text-text mb-1.5 block">5. 所屬數學範疇 <span class="text-peach">*</span></label>
+            <div id="uploadCats" class="flex flex-wrap gap-2"></div>
+            <input type="hidden" id="selectedCategory" />
+          </div>
+          <div>
+            <label class="text-sm font-bold text-text mb-1.5 block">6. 教學階段 <span class="text-pine text-xs font-medium">(選填，可單選或多選)</span></label>
+            <div id="uploadStages" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
+      </div>
 
-        <div class="p-4 border-t border-border bg-gray-50 flex items-center justify-between gap-3">
-          <button type="button" onclick="showSection('gallery')" class="text-sm font-medium text-muted hover:text-text px-4 py-2">取消返回</button>
-          <button type="button" onclick="handleUpload()" id="uploadBtn" class="px-6 sm:px-8 py-2.5 sm:py-3 bg-pine text-white rounded-xl font-bold text-sm hover:bg-mint shadow-sm">
-            儲存並發佈
-          </button>
+      <div id="sizeWarningBanner" class="hidden px-6 py-3 bg-amber-50 border-b border-amber-200 text-amber-800 text-xs sm:text-sm font-bold flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span id="sizeWarningText"></span>
+      </div>
+
+      <div class="flex flex-col lg:flex-row h-auto lg:h-[560px]">
+        <div class="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-border min-h-[300px]">
+          <div class="px-4 py-2.5 bg-pine text-white text-xs font-bold flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-peach"></span><span class="w-2.5 h-2.5 rounded-full bg-gold"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span>HTML 代碼編輯區</span>
+            </div>
+            <div>
+              <input type="file" id="htmlFileInput" accept=".html,.htm" class="hidden" onchange="handleFileUpload(event)">
+              <button type="button" onclick="$('htmlFileInput').click()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>上傳 HTML 檔
+              </button>
+            </div>
+          </div>
+          <textarea id="htmlCode" oninput="markFormDirty(); updateLivePreview();" class="flex-1 w-full p-3 sm:p-5 focus:outline-none min-h-[250px] lg:min-h-0" placeholder="<!DOCTYPE html><html><body><h1>輸入代碼</h1></body></html>"></textarea>
         </div>
+        <div class="flex-1 flex flex-col bg-white min-h-[300px]">
+          <div class="px-4 py-2.5 bg-gray-100 border-b border-border text-xs font-bold text-muted flex items-center gap-2">
+            <svg class="w-4 h-4 text-pine" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>即時預覽
+          </div>
+          <div class="flex-1 overflow-hidden relative"><iframe id="livePreviewIframe" sandbox="allow-scripts allow-same-origin" class="absolute inset-0 w-full h-full border-none bg-white"></iframe></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-border bg-gray-50 flex items-center justify-between gap-3">
+        <button type="button" onclick="showSection('gallery')" class="text-sm font-medium text-muted hover:text-text px-4 py-2">取消返回</button>
+        <button type="button" onclick="handleUpload()" id="uploadBtn" class="px-6 sm:px-8 py-2.5 sm:py-3 bg-pine text-white rounded-xl font-bold text-sm hover:bg-mint shadow-sm">儲存並發佈</button>
       </div>
     </div>
   </section>
 
-  <!-- 【區塊 C：聯校作品大廳】 -->
+  <!-- 【C：聯校作品大廳】 -->
   <section id="section-gallery" class="page-section flex-1">
-    <!-- Hero Banner -->
     <div class="relative bg-pine rounded-2xl sm:rounded-[2rem] overflow-hidden mb-5 sm:mb-6 px-6 sm:px-8 py-8 sm:py-12 shadow-float">
-      <div class="absolute top-0 right-0 w-full h-full overflow-hidden pointer-events-none">
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <div class="absolute -right-20 -top-20 w-64 h-64 sm:w-96 sm:h-96 bg-peach rounded-full mix-blend-multiply filter blur-3xl opacity-40"></div>
         <div class="absolute right-20 sm:right-40 -bottom-20 w-48 h-48 sm:w-80 sm:h-80 bg-gold rounded-full mix-blend-multiply filter blur-3xl opacity-30"></div>
       </div>
       <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-gold text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-3 sm:mb-4 backdrop-blur-md border border-white/20">
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-gold text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-3 backdrop-blur-md border border-white/20">
             <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-peach"></span>QTN-Joint-School Mathematics Resource Hub
           </div>
           <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 leading-tight">QTN聯校數學資源庫</h1>
-          <p class="text-white/80 text-sm sm:text-base leading-relaxed font-medium">
-            匯聚七間聯校教師的教學智慧與創意網頁。<br/>點擊卡片即可安全預覽教材，或一鍵複製專屬連結分享至課堂。
-          </p>
+          <p class="text-white/80 text-sm sm:text-base leading-relaxed font-medium">匯聚聯校教師的教學智慧與創意網頁。<br/>點擊卡片即可安全預覽教材，或一鍵複製專屬連結分享至課堂。</p>
         </div>
-        <!-- 資源統計按鈕 -->
-        <div class="shrink-0">
-          <button onclick="openStatsModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md text-sm font-bold transition-all shadow-sm">
-            <span>📊 資源統計</span>
-            <span class="px-2 py-0.5 rounded-full bg-gold text-pine text-xs font-bold" id="heroTotalCount">0</span>
-          </button>
-        </div>
+        <button onclick="openStatsModal()" class="shrink-0 inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md text-sm font-bold shadow-sm">
+          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>資源統計</span><span class="px-2 py-0.5 rounded-full bg-gold text-pine text-xs font-bold" id="heroTotalCount">0</span>
+        </button>
       </div>
     </div>
 
-    <!-- 七間協作學校校章展示列 (可點擊查看學校全稱並篩選) -->
+    <!-- 學校校章列 -->
     <div class="bg-surface rounded-2xl p-4 sm:p-5 mb-5 shadow-apple border border-border/50">
       <div class="flex items-center justify-between mb-3 gap-2">
         <span class="text-xs sm:text-sm font-bold text-pine flex items-center gap-2">
-          🏫 聯校協作學校 <span class="text-[11px] font-normal text-muted hidden sm:inline">(點擊校章可查看全稱並篩選該校資源)</span>
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+          <span>聯校協作學校</span><span class="text-[11px] font-normal text-muted hidden sm:inline">(點擊校章可查看全稱並篩選該校資源)</span>
         </span>
-        <button onclick="filterBySchool('全部')" id="resetSchoolFilterBtn" class="hidden text-xs font-bold text-peach bg-red-50 px-3 py-1 rounded-full hover:bg-red-100 transition-colors">
-          顯示全部學校 ✕
+        <button onclick="filterBySchool('全部')" id="resetSchoolFilterBtn" class="hidden items-center gap-1 text-xs font-bold text-peach bg-red-50 px-3 py-1 rounded-full hover:bg-red-100">
+          <span>顯示全部學校</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div id="schoolLogosBar" class="grid grid-cols-4 sm:grid-cols-7 gap-2.5 sm:gap-3">
-        <!-- JS 動態生成 7 間學校校章 -->
-      </div>
+      <div id="schoolLogosBar" class="flex gap-2.5 overflow-x-auto pb-1.5 sm:flex-wrap sm:overflow-visible"></div>
       <div id="selectedSchoolBanner" class="hidden mt-3 pt-3 border-t border-border/60 flex items-center justify-between text-xs sm:text-sm">
         <span class="font-bold text-pine" id="selectedSchoolLabel"></span>
         <button onclick="filterBySchool('全部')" class="text-xs text-muted hover:text-peach font-bold underline">清除學校篩選</button>
       </div>
     </div>
 
-    <!-- 手機與平板版年級篩選列 (lg 以下顯示) -->
-    <div class="flex lg:hidden items-center gap-1.5 overflow-x-auto pb-2 mb-4" id="mobileGradeFilters">
-      <button onclick="filterGallery('全部',this)" class="grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-text text-white">全部年級</button>
-      <button onclick="filterGallery('一年級',this)" class="grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted">小一</button>
-      <button onclick="filterGallery('二年級',this)" class="grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted">小二</button>
-      <button onclick="filterGallery('三年級',this)" class="grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted">小三</button>
-      <button onclick="filterGallery('四年級',this)" class="grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted">小四</button>
-      <button onclick="filterGallery('五年級',this)" class="grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted">小五</button>
-      <button onclick="filterGallery('六年級',this)" class="grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted">小六</button>
-    </div>
+    <div id="mobileGradeFilters" class="flex lg:hidden items-center gap-1.5 overflow-x-auto pb-2 mb-4"></div>
 
-    <!-- 控制列：搜尋框 + 數學範疇篩選 + 教學階段篩選 + 排序 -->
+    <!-- 控制列：搜尋 + 範疇 + 階段 + 排序 -->
     <div class="bg-surface p-3.5 sm:p-4 rounded-2xl shadow-sm border border-border/50 mb-6 space-y-3">
-      <!-- 第一排：搜尋框 & 排序 & 離線提示 -->
       <div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
         <div class="relative flex-1 max-w-md">
-          <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
           <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="搜尋作品名稱、教師姓氏或學校..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-border bg-page text-xs sm:text-sm focus:bg-white"/>
         </div>
-        <div class="flex items-center justify-between sm:justify-end gap-2 text-xs sm:text-sm font-bold text-pine shrink-0">
-          <button onclick="manualRefresh()" class="px-3 py-1.5 rounded-lg bg-page hover:bg-gray-200 text-muted hover:text-pine text-xs font-bold flex items-center gap-1 transition-colors" title="重新從雲端同步資料">
-            🔄 同步最新
+        <div class="flex items-center justify-between sm:justify-end gap-2.5 text-xs sm:text-sm font-bold text-pine shrink-0">
+          <button onclick="manualRefresh()" class="px-3 py-1.5 rounded-lg bg-page hover:bg-gray-200 text-muted hover:text-pine text-xs font-bold flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg><span>同步最新</span>
           </button>
           <div class="flex items-center gap-1.5">
             <span>排列：</span>
@@ -387,84 +272,64 @@
           </div>
         </div>
       </div>
-
-      <!-- 第二排：範疇篩選 -->
-      <div class="flex flex-wrap gap-1.5 sm:gap-2 pt-2 border-t border-border/50" id="categoryFilters">
-        <button onclick="filterCategory('全部', this)" class="cat-filter-btn active px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-pine text-white transition-all shadow-sm">所有範疇</button>
-        <button onclick="filterCategory('數範疇(N)', this)" class="cat-filter-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-pine hover:text-pine transition-all shadow-sm">數範疇(N)</button>
-        <button onclick="filterCategory('度量範疇(M)', this)" class="cat-filter-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-pine hover:text-pine transition-all shadow-sm">度量範疇(M)</button>
-        <button onclick="filterCategory('圖形與空間範疇(S)', this)" class="cat-filter-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-pine hover:text-pine transition-all shadow-sm">圖形與空間(S)</button>
-        <button onclick="filterCategory('數據處理範疇(D)', this)" class="cat-filter-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-pine hover:text-pine transition-all shadow-sm">數據處理(D)</button>
-        <button onclick="filterCategory('代數範疇(A)', this)" class="cat-filter-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-pine hover:text-pine transition-all shadow-sm">代數範疇(A)</button>
-      </div>
-
-      <!-- 第三排：教學階段篩選 -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-2 border-t border-border/50" id="stageFilters">
-        <span class="text-[11px] font-bold text-muted mr-1">教學階段：</span>
-        <button onclick="filterStage('全部', this)" class="stage-filter-btn active px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white transition-all">不限階段</button>
-        <button onclick="filterStage('預習', this)" class="stage-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-amber-500">預習</button>
-        <button onclick="filterStage('課堂活動', this)" class="stage-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-amber-500">課堂活動</button>
-        <button onclick="filterStage('課後延伸', this)" class="stage-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-amber-500">課後延伸</button>
+      <div id="categoryFilters" class="flex flex-wrap gap-1.5 sm:gap-2 pt-2 border-t border-border/50"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50">
+        <div id="stageFilters" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
+        <button onclick="togglePinnedOnly()" id="pinnedOnlyBtn" class="px-3 py-1 rounded-full text-xs font-bold bg-white border border-border text-muted hover:border-gold hover:text-amber-700 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-gold" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg><span>只看精選教材</span>
+        </button>
       </div>
     </div>
 
-    <!-- 離線快取提示條 -->
     <div id="cacheNotice" class="hidden mb-5 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between gap-3 text-xs sm:text-sm text-amber-800 font-medium">
-      <span>📶 流動網絡連線較慢，目前暫時顯示手機快取的資源列表。</span>
+      <span>流動網絡連線較慢，目前暫時顯示快取的資源列表。</span>
       <button onclick="manualRefresh()" class="px-3 py-1 bg-amber-600 text-white rounded-lg text-xs font-bold shrink-0">重新同步</button>
     </div>
 
-    <!-- 狀態區 1：載入中動畫 -->
     <div id="loadingState" class="hidden text-center py-20">
       <div class="w-10 h-10 border-4 border-pine/20 border-t-pine rounded-full animate-spin mx-auto mb-4"></div>
       <p class="text-pine font-bold text-sm">正在連線載入聯校數學資源...</p>
     </div>
 
-    <!-- 狀態區 2：連線失敗提示 (不再誤顯為空資源庫) -->
-    <div id="errorState" class="hidden text-center py-20 bg-surface rounded-2xl border border-red-200 p-6">
-      <p class="text-peach font-bold text-lg mb-2">⚠️ 無法連線至雲端資料庫</p>
-      <p class="text-muted text-xs sm:text-sm mb-5 max-w-md mx-auto" id="errorDetailText">可能是手機流動數據訊號不穩或防火牆阻擋，請確認網絡後重試。</p>
-      <button onclick="manualRefresh()" class="px-6 py-2.5 bg-pine text-white rounded-xl text-sm font-bold hover:bg-mint shadow-sm">
-        🔄 點擊重新載入
-      </button>
+    <div id="errorState" class="hidden text-center py-16 bg-surface rounded-2xl border border-red-200 p-6">
+      <p class="text-peach font-bold text-lg mb-2">無法連線至雲端資料庫</p>
+      <p class="text-muted text-xs sm:text-sm mb-5 max-w-md mx-auto" id="errorDetailText"></p>
+      <button onclick="manualRefresh()" class="inline-flex items-center gap-2 px-6 py-2.5 bg-pine text-white rounded-xl text-sm font-bold hover:bg-mint shadow-sm">重新載入</button>
     </div>
 
-    <!-- 網格區 -->
     <div id="artworkGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"></div>
 
-    <!-- 狀態區 3：真的沒有符合條件的作品 -->
-    <div id="emptyState" class="hidden text-center py-20">
-      <p class="text-text font-bold text-lg mb-1">目前找不到符合條件的資源</p>
-      <p class="text-muted text-xs sm:text-sm">試試切換其他年級、範疇或清除搜尋條件。</p>
+    <div id="emptyState" class="hidden text-center py-20 bg-surface rounded-2xl border border-border/60 p-6">
+      <p class="text-text font-bold text-lg mb-1">找不到符合目前篩選條件的資源</p>
+      <p class="text-muted text-xs sm:text-sm mb-5" id="activeFilterSummary"></p>
+      <button onclick="resetAllFilters()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-pine text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-mint shadow-sm">一鍵重設所有篩選條件</button>
     </div>
   </section>
 </main>
 
-<!-- 頁尾署名 -->
-<footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">
-  系統製作者: 陳沅昊老師
-</footer>
+<footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">系統製作者: 陳沅昊老師 &nbsp;·&nbsp; v2.3</footer>
 
-<!-- ③ 側邊欄：本校作品管理 -->
-<div id="profileOverlay" class="hidden fixed inset-0 z-40 bg-text/20 backdrop-blur-sm transition-opacity" onclick="closeProfilePanel()"></div>
-<aside id="profilePanel" class="fixed top-0 right-0 h-full w-[88%] sm:w-[420px] z-50 bg-surface shadow-float flex flex-col translate-x-full">
+<!-- ③ 側邊欄：本校作品 & 管理員控制台 -->
+<div id="profileOverlay" class="hidden fixed inset-0 z-40 bg-text/20 backdrop-blur-sm" onclick="closeProfilePanel()"></div>
+<aside id="profilePanel" class="fixed top-0 right-0 h-full w-[90%] sm:w-[440px] z-50 bg-surface shadow-float flex flex-col translate-x-full">
   <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-border bg-page flex justify-between items-center gap-2">
     <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-white border border-border p-0.5 flex justify-center items-center shrink-0">
-        <img id="panelAvatar" src="./logo1.jpg" alt="校章" class="w-full h-full object-contain"/>
-      </div>
-      <div class="min-w-0">
-        <h3 class="font-bold text-text text-sm sm:text-base truncate" id="panelName">學校名稱</h3>
-        <p class="text-[11px] text-muted font-medium">本校作品庫管理</p>
-      </div>
+      <div class="w-10 h-10 rounded-xl bg-white border border-border p-0.5 flex justify-center items-center shrink-0"><img id="panelAvatar" src="./logo1.jpg" alt="校章" class="w-full h-full object-contain"/></div>
+      <div class="min-w-0"><h3 class="font-bold text-text text-sm sm:text-base truncate" id="panelName">學校</h3><p class="text-[11px] text-muted font-medium" id="panelRoleText">本校作品庫管理</p></div>
     </div>
     <div class="flex gap-2 shrink-0">
-      <button onclick="handleLogout()" class="text-xs font-bold text-peach bg-red-50 px-2.5 py-1.5 rounded-lg hover:bg-red-100">登出</button>
-      <button onclick="closeProfilePanel()" class="w-8 h-8 flex justify-center items-center bg-gray-200 rounded-full hover:bg-gray-300">✕</button>
+      <button onclick="handleLogout()" class="text-xs font-bold text-peach bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100">登出</button>
+      <button onclick="closeProfilePanel()" class="w-8 h-8 flex justify-center items-center bg-gray-200 rounded-full hover:bg-gray-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
     </div>
   </div>
-  
-  <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-white space-y-4" id="profileWorksList"></div>
+  <div id="adminPanelTabs" class="hidden px-4 pt-3 pb-2 border-b border-border bg-white space-y-2.5">
+    <div class="flex bg-page rounded-xl p-1">
+      <button id="tabPanelMine" onclick="switchProfileTab('mine')" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-surface shadow-sm text-pine">本校作品</button>
+      <button id="tabPanelAll" onclick="switchProfileTab('all')" class="flex-1 py-1.5 text-xs font-medium rounded-lg text-muted">全聯校管理 (管理員)</button>
+    </div>
+    <div id="adminPanelSearchBox" class="hidden"><input type="text" id="adminPanelSearchInput" oninput="onAdminSearchInput(this.value)" placeholder="快速搜尋各校作品或老師..." class="w-full px-3 py-1.5 rounded-lg border border-border bg-page text-xs focus:bg-white"/></div>
+  </div>
+  <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-white space-y-3.5" id="profileWorksList"></div>
 </aside>
 
 <!-- ④ 歷史代碼檢視彈窗 -->
@@ -472,14 +337,17 @@
   <div class="bg-surface w-full max-w-4xl h-[85vh] sm:h-[80vh] rounded-xl sm:rounded-2xl shadow-float flex flex-col overflow-hidden">
     <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-border flex justify-between items-center bg-page">
       <h3 class="font-bold text-base sm:text-lg text-text line-clamp-1" id="historyModalTitle">歷史代碼檢視</h3>
-      <button onclick="closeHistoryModal()" class="w-8 h-8 flex justify-center items-center bg-gray-200 rounded-full hover:bg-gray-300 shrink-0">✕</button>
+      <button onclick="closeHistoryModal()" class="w-8 h-8 flex justify-center items-center bg-gray-200 rounded-full hover:bg-gray-300 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
     </div>
     <div class="flex-1 flex flex-col sm:flex-row overflow-hidden">
       <div class="w-full sm:w-1/3 h-[130px] sm:h-full border-b sm:border-b-0 sm:border-r border-border bg-gray-50 overflow-y-auto p-3 sm:p-4 space-y-2 shrink-0" id="historyVersionList"></div>
       <div class="w-full sm:w-2/3 flex-1 flex flex-col bg-[#1E1E1E] min-h-[200px]">
-        <div class="px-3 sm:px-4 py-2 bg-pine text-white text-[10px] sm:text-xs font-bold flex justify-between items-center">
+        <div class="px-3 sm:px-4 py-2 bg-pine text-white text-[10px] sm:text-xs font-bold flex justify-between items-center gap-2">
           <span>完整 HTML 代碼</span>
-          <button id="copyHistoryBtn" class="bg-white/20 px-2 py-1 rounded hover:bg-white/30 transition">複製代碼</button>
+          <div class="flex items-center gap-2">
+            <button id="restoreHistoryBtn" class="bg-gold text-pine px-2.5 py-1 rounded font-bold hover:opacity-90">載入此版本至編輯器</button>
+            <button id="copyHistoryBtn" class="bg-white/20 px-2.5 py-1 rounded hover:bg-white/30">複製代碼</button>
+          </div>
         </div>
         <textarea id="historyCodeViewer" readonly class="code-viewer flex-1 w-full p-3 sm:p-4 focus:outline-none"></textarea>
       </div>
@@ -489,41 +357,40 @@
 
 <!-- ⑤ 作品預覽彈窗 -->
 <div id="previewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-text/40 backdrop-blur-sm">
-  <div class="bg-surface w-full max-w-5xl h-full sm:h-[88vh] sm:rounded-2xl shadow-float flex flex-col overflow-hidden relative">
+  <div class="bg-surface w-full max-w-5xl h-full sm:h-[90vh] sm:rounded-2xl shadow-float flex flex-col overflow-hidden relative">
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-border bg-page gap-3 sm:gap-0">
-      <div class="flex items-center gap-3 w-full sm:w-auto pr-8 sm:pr-0 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-white border border-border p-1 shrink-0 cursor-pointer" onclick="showCurrentModalSchoolInfo()" title="點擊查看學校全稱">
-          <img id="modalSchoolLogo" src="./logo1.jpg" alt="校章" class="w-full h-full object-contain"/>
-        </div>
+      <div class="flex items-center gap-3 w-full sm:w-auto pr-10 sm:pr-0 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white border border-border p-1 shrink-0 cursor-pointer" onclick="showCurrentModalSchoolInfo()" title="點擊查看學校全稱"><img id="modalSchoolLogo" src="./logo1.jpg" alt="校章" class="w-full h-full object-contain"/></div>
         <div class="min-w-0">
-          <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-text truncate">作品標題</h3>
+          <div class="flex items-center gap-2"><h3 id="modalTitle" class="text-base sm:text-lg font-bold text-text truncate">標題</h3><span id="modalPinnedBadge" class="hidden px-2 py-0.5 rounded-full bg-gold/25 text-pine text-[10px] font-bold shrink-0">精選教材</span></div>
           <p id="modalAuthor" class="text-xs sm:text-sm font-medium text-muted mt-0.5 truncate">作者</p>
         </div>
       </div>
       <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-        <button onclick="copyModalWorkLink()" class="px-3 py-2 rounded-full bg-white border border-border text-pine text-xs sm:text-sm font-bold hover:bg-gray-100 shadow-sm shrink-0">
-          🔗 複製連結
-        </button>
-        <button onclick="openStandaloneWork()" class="flex-1 sm:flex-none justify-center items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-pine text-white text-xs sm:text-sm font-bold hover:bg-mint shadow-sm flex">
-          前往網頁 <span class="hidden sm:inline">(新分頁開啟)</span>
-        </button>
-        <button onclick="closePreview()" class="absolute sm:relative top-3 right-3 sm:top-0 sm:right-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 shrink-0">✕</button>
+        <button onclick="copyModalWorkLink()" class="px-3 py-2 rounded-full bg-white border border-border text-pine text-xs sm:text-sm font-bold hover:bg-gray-100 shadow-sm shrink-0">複製連結</button>
+        <button onclick="openStandaloneWork()" class="flex-1 sm:flex-none justify-center items-center px-3 sm:px-4 py-2 rounded-full bg-pine text-white text-xs sm:text-sm font-bold hover:bg-mint shadow-sm flex">前往網頁 <span class="hidden sm:inline ml-1">(新分頁)</span></button>
+        <button onclick="closePreview()" class="absolute sm:relative top-3 right-3 sm:top-0 sm:right-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
       </div>
     </div>
-    <div class="flex-1 bg-white relative">
-      <iframe id="modalIframe" sandbox="allow-scripts allow-same-origin" class="w-full h-full border-none"></iframe>
+    <div id="modalManageBar" class="hidden px-4 sm:px-6 py-2.5 bg-white border-b border-border flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="font-bold text-muted" id="modalManageLabel">管理操作</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="modalPinBtn" onclick="togglePinFromModal()" class="hidden px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-bold hover:bg-amber-100"></button>
+        <button onclick="viewHistoryFromModal()" class="px-3 py-1.5 rounded-lg bg-page border border-border text-pine font-bold hover:bg-gray-200">歷史代碼</button>
+        <button onclick="editWorkFromModal()" class="px-3 py-1.5 rounded-lg bg-pine text-white font-bold hover:bg-mint">編輯內容</button>
+        <button onclick="deleteWorkFromModal()" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-peach font-bold hover:bg-red-100">下架移除</button>
+      </div>
     </div>
+    <div class="flex-1 bg-white relative"><iframe id="modalIframe" sandbox="allow-scripts allow-same-origin" class="w-full h-full border-none"></iframe></div>
   </div>
 </div>
 
-<!-- ⑥ 學校資訊小彈窗 (點擊校章時顯示學校全稱) -->
+<!-- ⑥ 學校資訊 & ⑦ 統計彈窗 & Toast -->
 <div id="schoolInfoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-text/40 backdrop-blur-sm" onclick="if(event.target===this) closeSchoolInfoModal()">
   <div class="bg-surface w-full max-w-sm rounded-2xl shadow-float p-6 text-center border border-border/50">
-    <div class="w-20 h-20 rounded-2xl bg-white border border-border p-2 mx-auto mb-4 shadow-sm flex items-center justify-center">
-      <img id="infoModalLogo" src="./logo1.jpg" alt="校章" class="w-full h-full object-contain"/>
-    </div>
-    <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1" id="infoModalCode">QTNSMPS</p>
-    <h3 class="text-lg font-bold text-pine mb-5 leading-snug" id="infoModalName">秀明小學</h3>
+    <div class="w-20 h-20 rounded-2xl bg-white border border-border p-2 mx-auto mb-4 shadow-sm flex items-center justify-center"><img id="infoModalLogo" src="./logo1.jpg" alt="校章" class="w-full h-full object-contain"/></div>
+    <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1" id="infoModalCode"></p>
+    <h3 class="text-lg font-bold text-pine mb-5 leading-snug" id="infoModalName"></h3>
     <div class="flex gap-2">
       <button onclick="closeSchoolInfoModal()" class="flex-1 py-2.5 rounded-xl bg-page text-text text-sm font-bold hover:bg-gray-200">關閉</button>
       <button id="infoModalFilterBtn" class="flex-1 py-2.5 rounded-xl bg-pine text-white text-sm font-bold hover:bg-mint">看此校作品</button>
@@ -531,35 +398,31 @@
   </div>
 </div>
 
-<!-- ⑦ 📊 資源統計彈窗 (總數、年級/範疇分佈 + 聯校數據) -->
 <div id="statsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-text/50 backdrop-blur-sm" onclick="if(event.target===this) closeStatsModal()">
   <div class="bg-surface w-full max-w-4xl max-h-[88vh] rounded-2xl shadow-float flex flex-col overflow-hidden">
-    <div class="px-5 sm:px-6 py-4 border-b border-border bg-page flex justify-between items-center">
-      <div>
-        <h3 class="text-lg sm:text-xl font-bold text-pine">📊 QTN聯校數學資源庫統計</h3>
-        <p class="text-xs text-muted">即時統計全庫教材數量、各校協作貢獻與學科分佈</p>
+    <div class="px-5 sm:px-6 py-4 border-b border-border bg-page flex justify-between items-center gap-3">
+      <div><h3 class="text-lg sm:text-xl font-bold text-pine">QTN聯校數學資源庫統計</h3><p class="text-xs text-muted">即時統計全庫教材數量、各校協作貢獻與學科分佈</p></div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="exportCsvBtn" onclick="exportWorksCSV()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pine text-white text-xs font-bold hover:bg-mint shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span>匯出資源總表 (.csv)</span>
+        </button>
+        <button onclick="closeStatsModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
       </div>
-      <button onclick="closeStatsModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300">✕</button>
     </div>
-    <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-white" id="statsContent">
-      <!-- JS 動態生成統計內容 -->
-    </div>
+    <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-white" id="statsContent"></div>
   </div>
 </div>
 
 <div id="toast" class="hide fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 sm:px-6 py-2.5 bg-text text-white rounded-full shadow-float text-xs sm:text-sm font-bold flex items-center gap-2 w-max max-w-[90%]">
-  <span id="toastMsg" class="truncate">操作成功！</span>
+  <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+  <span id="toastMsg" class="truncate"></span>
 </div>
 
-<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-     Firebase SDK 引入與系統邏輯
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-  import { initializeFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+  import { initializeFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, updateDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-  // 🔴🔴🔴 請將這裡換成您「新開的 QTN Firebase 專案」Config 金鑰 🔴🔴🔴
   const firebaseConfig = {
     apiKey: "AIzaSyDGwx09Mo_vrGDVJsKfMSviB5-ONaCNQJk",
     authDomain: "qtnsmps2627.firebaseapp.com",
@@ -572,922 +435,609 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  // ★ 手機 Data 連線關鍵優化：強制改用 Long Polling 短連線，避免 4G/5G NAT 或 iCloud Private Relay 卡死
   const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
-  // 7 間協作學校設定檔（依指定次序排列，全部統一 .jpg）
-  const SCHOOLS = [
-    { code: 'QTNSMPS',  emailPrefix: 'qtnsmps',  name: '秀明小學', logo: './logo1.jpg' },
-    { code: 'QTNHYCS',  emailPrefix: 'qtnhycs',  name: '合一堂學校', logo: './logo2.jpg' },
-    { code: 'QTNFDBWA', emailPrefix: 'qtnfdbwa', name: '五邑工商總會學校', logo: './logo3.jpg' },
-    { code: 'QTNCYOS',  emailPrefix: 'qtncyos',  name: '博愛醫院歷屆總理聯誼會鄭任安夫人學校', logo: './logo4.jpg' },
-    { code: 'QTNTMPS',  emailPrefix: 'qtntmps',  name: '香港紅卍字會屯門卍慈小學', logo: './logo5.jpg' },
-    { code: 'QTNKFWC',  emailPrefix: 'qtnkfwc',  name: '聖公會嘉福榮真小學', logo: './logo6.jpg' },
-    { code: 'QTNBFMS',  emailPrefix: 'qtnbfms',  name: '福德學校', logo: './logo7.jpg' }
+  const $ = (id) => document.getElementById(id);
+  const GRADES = [
+    { val:'一年級', short:'小一', cls:'tag-g1' }, { val:'二年級', short:'小二', cls:'tag-g2' },
+    { val:'三年級', short:'小三', cls:'tag-g3' }, { val:'四年級', short:'小四', cls:'tag-g4' },
+    { val:'五年級', short:'小五', cls:'tag-g5' }, { val:'六年級', short:'小六', cls:'tag-g6' }
+  ];
+  const STRANDS = [
+    { val:'數範疇(N)', short:'數範疇(N)' }, { val:'度量範疇(M)', short:'度量範疇(M)' },
+    { val:'圖形與空間範疇(S)', short:'圖形與空間(S)' }, { val:'數據處理範疇(D)', short:'數據處理(D)' },
+    { val:'代數範疇(A)', short:'代數範疇(A)' }
+  ];
+  const STAGES = ['預習', '課堂活動', '課後延伸'];
+
+  // 內建底座：秀明小學（其他學校日後直接於 Firestore「schools」集合動態新增與管理）
+  const DEFAULT_SCHOOLS = [
+    { code:'QTNSMPS', email:'maths@saumingps.edu.hk', name:'秀明小學', logo:'./logo1.jpg', order:1 }
   ];
 
-  const EMAIL_DOMAIN = '@qtnmaths.edu.hk';
-  const CACHE_KEY = 'qtnMathsWorksCache_v1';
+  let SCHOOLS = [...DEFAULT_SCHOOLS], schoolsLoaded = false;
+  const CACHE_KEY = 'qtnMathsWorksCache_v2', SCHOOLS_CACHE_KEY = 'qtnMathsSchoolsCache_v1';
+  const MAX_WARN_BYTES = 800 * 1024, MAX_HARD_BYTES = 950 * 1024;
 
-  let currentUser = null; 
-  let allWorks = []; 
-  let currentSchoolFilter = '全部';
-  let currentGradeFilter = '全部';     
-  let currentCategoryFilter = '全部';  
-  let currentStageFilter = '全部';
-  let currentSearchQuery = '';
-  let currentSort = 'time';           
-  let currentPreviewUrl = '';
-  let currentPreviewWorkId = '';
-  let currentModalSchoolCode = '';
-  let selectedStages = [];
+  let currentUser = null, allWorks = [], selectedStages = [], isFormDirty = false, isInitialAuth = true;
+  let fSchool = '全部', fGrade = '全部', fCat = '全部', fStage = '全部', fPinned = false, fSearch = '', fSort = 'time';
+  let previewUrl = '', previewWorkId = '', modalSchoolCode = '', profileTab = 'mine', adminSearch = '';
 
-  const getSchoolByCodeOrEmail = (codeOrEmail) => {
-    if (!codeOrEmail) return SCHOOLS[0];
-    const key = String(codeOrEmail).split('@')[0].toLowerCase().trim();
-    return SCHOOLS.find(s => s.emailPrefix === key || s.code.toLowerCase() === key) || {
-      code: key.toUpperCase(), emailPrefix: key, name: key.toUpperCase(), logo: './logo0.jpg'
-    };
+  const getSchool = (key) => {
+    if (!key) return SCHOOLS[0];
+    const k = String(key).trim().toLowerCase();
+    return SCHOOLS.find(s => s.code.toLowerCase() === k || (s.email && s.email.toLowerCase() === k))
+      || { code:k.split('@')[0].toUpperCase(), email:k, name:k, logo:'./logo0.jpg', order:99 };
   };
+  const gradeBadgeCls = (g) => (GRADES.find(x => x.val === g)?.cls) || 'bg-gray-100 text-gray-700';
+  const fmtUrl = (u) => !u ? '#' : (/^https?:\/\//i.test(u) ? u : 'https://' + u);
+  const validUrl = (u) => { if (!u) return true; if (/\s/.test(u)) return false; try { return new URL(fmtUrl(u)).hostname.includes('.'); } catch { return false; } };
+  const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const escAttr = (s) => String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 
-  const formatLink = (url) => {
-    if(!url) return '#';
-    if (!url.startsWith('http://') && !url.startsWith('https://')) return 'https://' + url;
-    return url;
-  };
+  function renderFilterUI() {
+    $('headerFilters').innerHTML = [{ val:'全部', short:'全部' }, ...GRADES].map(g =>
+      `<button onclick="filterGallery('${g.val}')" class="px-3.5 py-1.5 rounded-full text-xs xl:text-sm transition-all ${fGrade===g.val?'font-semibold bg-text text-white':'font-medium text-muted hover:bg-gray-200'}">${g.short}</button>`
+    ).join('');
+    $('mobileGradeFilters').innerHTML = [{ val:'全部', short:'全部年級' }, ...GRADES].map(g =>
+      `<button onclick="filterGallery('${g.val}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs ${fGrade===g.val?'font-bold bg-text text-white':'font-medium bg-white border border-border text-muted'}">${g.short}</button>`
+    ).join('');
+    $('categoryFilters').innerHTML = [{ val:'全部', short:'所有範疇' }, ...STRANDS].map(c =>
+      `<button onclick="filterCategory('${c.val}')" class="px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all shadow-sm ${fCat===c.val?'font-bold bg-pine text-white':'font-medium bg-white border border-border text-muted hover:border-pine hover:text-pine'}">${c.short}</button>`
+    ).join('');
+    $('stageFilters').innerHTML = `<span class="text-[11px] font-bold text-muted mr-1">教學階段：</span>` + ['全部', ...STAGES].map(st =>
+      `<button onclick="filterStage('${st}')" class="px-3 py-1 rounded-full text-xs transition-all ${fStage===st?'font-bold bg-amber-600 text-white':'font-medium bg-white border border-border text-muted hover:border-amber-500'}">${st==='全部'?'不限階段':st}</button>`
+    ).join('');
+    $('pinnedOnlyBtn').className = fPinned
+      ? "px-3 py-1 rounded-full text-xs font-bold bg-amber-50 border-2 border-gold text-amber-800 flex items-center gap-1.5 transition-all"
+      : "px-3 py-1 rounded-full text-xs font-bold bg-white border border-border text-muted hover:border-gold hover:text-amber-700 flex items-center gap-1.5 transition-all";
+  }
 
-  const escapeHTML = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const escapeAttr = (str) => String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function renderUploadTagUI() {
+    const curG = $('selectedGrade').value, curC = $('selectedCategory').value;
+    $('uploadGrades').innerHTML = GRADES.map(g =>
+      `<button type="button" onclick="selectGrade('${g.val}')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm shadow-sm border-2 transition-all ${curG===g.val?'border-pine font-bold text-pine bg-indigo-50/40 scale-105':'border-transparent bg-white text-muted'}">${g.val}</button>`
+    ).join('');
+    $('uploadCats').innerHTML = STRANDS.map(c =>
+      `<button type="button" onclick="selectCategory('${c.val}')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm shadow-sm border-2 transition-all ${curC===c.val?'border-peach font-bold text-peach bg-red-50 scale-105':'border-transparent bg-white text-muted'}">${c.val}</button>`
+    ).join('');
+    $('uploadStages').innerHTML = STAGES.map(st =>
+      `<button type="button" onclick="toggleStage('${st}')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm shadow-sm border-2 transition-all ${selectedStages.includes(st)?'border-amber-600 font-bold text-amber-800 bg-amber-50 scale-105':'border-transparent bg-white text-muted'}">${st}</button>`
+    ).join('');
+  }
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 頁面切換與強制登入防護
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  window.showSection = (id) => {
-    if (!currentUser && id !== 'auth' && !window.viewId) {
-      id = 'auth';
-    }
-
-    document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
-    document.getElementById('section-' + id).classList.add('active');
-
-    const hf = document.getElementById('headerFilters');
-    if (id === 'gallery') {
-      hf.classList.remove('hidden');
-      hf.classList.add('hidden', 'lg:flex');
+  window.markFormDirty = () => { isFormDirty = true; updateSizeBadge(); };
+  function updateSizeBadge() {
+    const bytes = new Blob([$('htmlCode').value || '']).size, kb = Math.round((bytes/1024)*10)/10;
+    $('uploadFileSizeBadge').textContent = `代碼大小：${kb} KB`;
+    if (bytes > MAX_HARD_BYTES) {
+      $('sizeWarningBanner').classList.remove('hidden');
+      $('sizeWarningText').textContent = `代碼已達 ${kb} KB（超過安全上限 950 KB），請勿將圖片直接編碼在代碼內，請改用圖片網址後方可儲存。`;
+    } else if (bytes > MAX_WARN_BYTES) {
+      $('sizeWarningBanner').classList.remove('hidden');
+      $('sizeWarningText').textContent = `代碼已達 ${kb} KB（接近 1MB 上限），建議檢查是否誤貼了大型圖片編碼。`;
     } else {
-      hf.classList.add('hidden');
-      hf.classList.remove('lg:flex');
+      $('sizeWarningBanner').classList.add('hidden');
     }
+  }
+  window.addEventListener('beforeunload', (e) => { if ($('section-upload').classList.contains('active') && isFormDirty) { e.preventDefault(); e.returnValue = ''; } });
 
-    if (id === 'upload' && !document.getElementById('editingWorkId').value) window.resetUploadForm();
+  window.showSection = (id) => {
+    if (!currentUser && id !== 'auth' && !window.viewId) id = 'auth';
+    if ($('section-upload').classList.contains('active') && id !== 'upload' && isFormDirty) {
+      if (!confirm('您有尚未儲存的修改內容，確定要離開並放棄編輯嗎？')) return;
+      isFormDirty = false;
+    }
+    document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+    $('section-' + id).classList.add('active');
+    $('headerFilters').classList.toggle('hidden', id !== 'gallery');
+    $('headerFilters').classList.toggle('lg:flex', id === 'gallery');
+    if (id === 'upload' && !$('editingWorkId').value) window.resetUploadForm();
     if (id === 'gallery' && currentUser) window.loadAndRenderGallery(false);
-    window.scrollTo(0,0);
+    window.scrollTo(0, 0);
   };
 
-  window.showToast = (msg) => {
-    const t = document.getElementById('toast');
-    document.getElementById('toastMsg').textContent = msg;
-    t.classList.remove('hide'); t.classList.add('show');
-    setTimeout(() => { t.classList.remove('show'); t.classList.add('hide'); }, 2600);
+  window.showToast = (msg) => { $('toastMsg').textContent = msg; $('toast').classList.replace('hide','show'); setTimeout(() => $('toast').classList.replace('show','hide'), 2600); };
+  window.showMsg = (id, msg) => { const el = $(id); el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 6000); };
+
+  const checkAdmin = async (u) => {
+    if (getSchool(u.email).code === 'QTNSMPS') return true;
+    try { return (await getDoc(doc(db, "admins", u.uid))).exists(); } catch { return false; }
+  };
+  const updateUserUI = (u) => {
+    $('navSchoolLogo').src = $('panelAvatar').src = $('uploadSchoolLogo').src = u.logo;
+    $('navSchoolName').textContent = $('panelName').textContent = u.schoolName;
+    $('navSchoolCode').textContent = u.schoolCode;
+    $('navAdminBadge').classList.toggle('hidden', !u.isAdmin);
+    $('panelRoleText').textContent = u.isAdmin ? '聯校總管理員（可管理各校資源）' : '本校作品庫管理';
+    $('adminPanelTabs').classList.toggle('hidden', !u.isAdmin);
+    $('exportCsvBtn').classList.toggle('hidden', !u.isAdmin);
+    if (u.isAdmin) $('exportCsvBtn').classList.add('inline-flex');
+    $('uploadSchoolBannerText').textContent = `發佈學校：${u.schoolName} (${u.schoolCode})`;
   };
 
-  window.showErr = (id, msg) => {
-    const el = document.getElementById(id);
-    el.textContent = '● ' + msg;
-    el.classList.remove('hidden');
-    setTimeout(() => el.classList.add('hidden'), 5000);
-  };
-
-  const updateUserUI = (userObj) => {
-    document.getElementById('navSchoolLogo').src = userObj.logo;
-    document.getElementById('navSchoolName').textContent = userObj.schoolName;
-    document.getElementById('navSchoolCode').textContent = userObj.schoolCode;
-    document.getElementById('panelAvatar').src = userObj.logo;
-    document.getElementById('panelName').textContent = userObj.schoolName;
-    document.getElementById('uploadSchoolLogo').src = userObj.logo;
-    document.getElementById('uploadSchoolBannerText').textContent = `發佈學校：${userObj.schoolName} (${userObj.schoolCode})`;
-  };
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 登入與登出 (不開放註冊)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // 直接以電郵登入 + 忘記密碼寄信
   window.handleLogin = async () => {
-    const rawAcc = document.getElementById('loginAccount').value.trim();
-    const pass = document.getElementById('loginPassword').value;
-    if (!rawAcc || !pass) return window.showErr('loginError', '請輸入學校帳號名稱與密碼');
-
-    const prefix = rawAcc.includes('@') ? rawAcc.split('@')[0].toLowerCase() : rawAcc.toLowerCase();
-    const fakeEmail = prefix + EMAIL_DOMAIN;
-    const btn = document.getElementById('loginSubmitBtn');
-
+    const email = $('loginAccount').value.trim(), pass = $('loginPassword').value;
+    if (!email || !pass) return window.showMsg('loginError', '請輸入學校電郵與密碼');
+    if (!email.includes('@')) return window.showMsg('loginError', '請輸入有效的電郵格式');
+    const btn = $('loginSubmitBtn');
     try {
-      btn.disabled = true;
-      btn.textContent = '登入驗證中...';
-      const userCred = await signInWithEmailAndPassword(auth, fakeEmail, pass);
-      const school = getSchoolByCodeOrEmail(userCred.user.email);
-      currentUser = { uid: userCred.user.uid, schoolCode: school.code, schoolName: school.name, logo: school.logo };
+      btn.disabled = true; btn.textContent = '登入驗證中...';
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      await fetchSchools(false);
+      const s = getSchool(cred.user.email);
+      currentUser = { uid: cred.user.uid, schoolCode: s.code, schoolName: s.name, logo: s.logo, isAdmin: await checkAdmin(cred.user) };
       updateUserUI(currentUser);
-      window.showToast(`歡迎 ${school.name} 老師登入！`);
+      window.showToast(`歡迎 ${s.name} 老師登入`);
       window.showSection('gallery');
-    } catch (error) {
-      console.error(error);
-      window.showErr('loginError', '登入失敗：學校帳號或密碼不正確');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '登入資源庫';
+    } catch { window.showMsg('loginError', '登入失敗：學校電郵或密碼不正確'); }
+    finally { btn.disabled = false; btn.textContent = '登入資源庫'; }
+  };
+
+  window.handleForgotPassword = async () => {
+    const email = $('loginAccount').value.trim();
+    if (!email || !email.includes('@')) return window.showMsg('loginError', '請先在上方輸入貴校的「學校電郵」，再按忘記密碼。');
+    if (!confirm(`確定要寄送「重設密碼信件」至 ${email} 嗎？\n\n（重設後請務必通知貴校同科老師新密碼）`)) return;
+    try {
+      await sendPasswordResetEmail(auth, email);
+      window.showMsg('loginSuccess', `重設密碼信件已寄出至 ${email}！請檢查收件匣（含垃圾郵件）。`);
+    } catch {
+      window.showMsg('loginError', '發送重設信失敗，請確認電郵是否正確或已於後台建立。');
     }
   };
 
-  window.handleLogout = async () => {
-    await signOut(auth);
-    window.closeProfilePanel();
-    window.showToast('已安全登出');
-    window.showSection('auth');
-  };
+  window.handleLogout = async () => { isFormDirty = false; await signOut(auth); window.closeProfilePanel(); window.showToast('已安全登出'); window.showSection('auth'); };
 
-  let isInitialAuthCheck = true;
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
+    if (window.viewId) return;
     if (user) {
-      // 直接依帳號對應學校資訊，不執行多餘的 user.reload() 避免手機 Data 卡頓
-      const school = getSchoolByCodeOrEmail(user.email);
-      currentUser = { uid: user.uid, schoolCode: school.code, schoolName: school.name, logo: school.logo };
-      
-      document.getElementById('navGuest').classList.add('hidden');
-      document.getElementById('navUser').classList.remove('hidden');
-      document.getElementById('navUser').classList.add('flex');
+      await fetchSchools(false);
+      const s = getSchool(user.email);
+      currentUser = { uid: user.uid, schoolCode: s.code, schoolName: s.name, logo: s.logo, isAdmin: await checkAdmin(user) };
+      $('navGuest').classList.add('hidden');
+      $('navUser').classList.replace('hidden','flex');
       updateUserUI(currentUser);
-
-      if (!document.getElementById('profileOverlay').classList.contains('hidden')) {
-        window.renderProfileWorks();
-      }
-      if (isInitialAuthCheck && !window.viewId) {
-        window.showSection('gallery');
-      }
+      if (!$('profileOverlay').classList.contains('hidden')) window.renderProfileWorks();
+      if (isInitialAuth) window.showSection('gallery');
     } else {
       currentUser = null;
-      document.getElementById('navGuest').classList.remove('hidden');
-      document.getElementById('navUser').classList.add('hidden');
-      document.getElementById('navUser').classList.remove('flex');
-      if (!window.viewId) {
-        window.showSection('auth');
-      }
+      $('navGuest').classList.remove('hidden');
+      $('navUser').classList.replace('flex','hidden');
+      window.showSection('auth');
     }
-    isInitialAuthCheck = false;
+    isInitialAuth = false;
   });
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 資料庫讀取（含自動重試 + 手機快取備援 + 狀態管理）
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  async function fetchWithRetry(retries = 2) {
-    let lastError = null;
-    for (let i = 0; i <= retries; i++) {
+  async function fetchSchools(force = false) {
+    if (schoolsLoaded && !force) return;
+    for (let i = 0; i <= 2; i++) {
       try {
-        const q = query(collection(db, "works"), orderBy("updatedAt", "desc"));
-        const querySnapshot = await getDocs(q);
-        const works = querySnapshot.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(work => work.isDeleted !== true);
-        
-        // 成功後寫入本機暫存，確保弱網路時也有備援
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(works)); } catch {}
-        return { ok: true, works, fromCache: false };
-      } catch (err) {
-        lastError = err;
-        console.warn(`讀取嘗試 ${i + 1} 失敗:`, err);
-        if (i < retries) await new Promise(r => setTimeout(r, 1200));
+        const snap = await getDocs(collection(db, "schools"));
+        const map = new Map(DEFAULT_SCHOOLS.map(s => [s.code.toUpperCase(), { ...s }]));
+        if (!snap.empty) {
+          snap.docs.forEach(d => {
+            const data = d.data(), code = (data.code || d.id).toUpperCase();
+            map.set(code, { code, email:(data.email||'').trim().toLowerCase(), name:data.name||code, logo:data.logo||'./logo0.jpg', order:typeof data.order==='number'?data.order:99 });
+          });
+        }
+        SCHOOLS = Array.from(map.values()).sort((a,b) => a.order - b.order);
+        try { localStorage.setItem(SCHOOLS_CACHE_KEY, JSON.stringify(SCHOOLS)); } catch {}
+        schoolsLoaded = true;
+        return;
+      } catch {
+        if (i < 2) await new Promise(r => setTimeout(r, 800));
       }
     }
-    // 若雲端皆失敗，嘗試讀取本機上次成功快取
     try {
-      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (Array.isArray(cached) && cached.length > 0) {
-        return { ok: true, works: cached, fromCache: true };
+      const cached = JSON.parse(localStorage.getItem(SCHOOLS_CACHE_KEY) || 'null');
+      if (Array.isArray(cached) && cached.length) {
+        const map = new Map(DEFAULT_SCHOOLS.map(s => [s.code.toUpperCase(), { ...s }]));
+        cached.forEach(s => { if (s && s.code) map.set(s.code.toUpperCase(), s); });
+        SCHOOLS = Array.from(map.values()).sort((a,b) => a.order - b.order);
+        return;
       }
     } catch {}
-    return { ok: false, error: lastError };
+    SCHOOLS = [...DEFAULT_SCHOOLS];
+  }
+
+  async function fetchWithRetry(retries = 2) {
+    let err = null;
+    for (let i = 0; i <= retries; i++) {
+      try {
+        const snap = await getDocs(query(collection(db, "works"), where("isDeleted", "==", false)));
+        const works = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(works)); } catch {}
+        return { ok: true, works, fromCache: false };
+      } catch (e) { err = e; if (i < retries) await new Promise(r => setTimeout(r, 1200)); }
+    }
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (Array.isArray(cached) && cached.length) return { ok: true, works: cached.filter(w => w.isDeleted !== true), fromCache: true };
+    } catch {}
+    return { ok: false, error: err };
   }
 
   window.loadAndRenderGallery = async (force = false) => {
-    const loadingEl = document.getElementById('loadingState');
-    const errorEl = document.getElementById('errorState');
-    const emptyEl = document.getElementById('emptyState');
-    const gridEl = document.getElementById('artworkGrid');
-    const cacheEl = document.getElementById('cacheNotice');
-
-    if (!force && allWorks.length > 0) {
-      window.renderGallery();
-      return;
-    }
-
-    loadingEl.classList.remove('hidden');
-    errorEl.classList.add('hidden');
-    emptyEl.classList.add('hidden');
-    cacheEl.classList.add('hidden');
-    gridEl.innerHTML = '';
-
+    if (!force && allWorks.length > 0) return window.renderGallery();
+    $('loadingState').classList.remove('hidden');
+    ['errorState','emptyState','cacheNotice'].forEach(id => $(id).classList.add('hidden'));
+    $('artworkGrid').innerHTML = '';
+    await fetchSchools(force);
     const res = await fetchWithRetry(2);
-    loadingEl.classList.add('hidden');
-
-    if (res.ok) {
-      allWorks = res.works;
-      if (res.fromCache) cacheEl.classList.remove('hidden');
-      window.renderGallery();
-    } else {
-      document.getElementById('errorDetailText').textContent = '無法連線至資料庫（' + (res.error?.message || '網絡逾時') + '），請檢查流動數據或重試。';
-      errorEl.classList.remove('hidden');
-    }
+    $('loadingState').classList.add('hidden');
+    if (res.ok) { allWorks = res.works; if (res.fromCache) $('cacheNotice').classList.remove('hidden'); window.renderGallery(); }
+    else { $('errorDetailText').textContent = `無法連線至資料庫（${res.error?.message || '網絡逾時'}），請檢查流動數據或重試。`; $('errorState').classList.remove('hidden'); }
   };
+  window.manualRefresh = () => { window.loadAndRenderGallery(true); window.showToast('正在同步最新資源...'); };
 
-  window.manualRefresh = () => {
-    window.loadAndRenderGallery(true);
-    window.showToast('正在同步最新資源...');
-  };
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 7 校校章展示列 & 學校篩選
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  function renderSchoolLogosBar() {
-    const bar = document.getElementById('schoolLogosBar');
-    bar.innerHTML = SCHOOLS.map(s => {
-      const isActive = currentSchoolFilter === s.code;
-      return `
-        <button onclick="handleSchoolLogoClick('${s.code}')" title="${escapeAttr(s.name)}"
-          class="school-logo-chip ${isActive ? 'active' : 'border-border/70 bg-page/50'} border rounded-xl p-2 flex flex-col items-center justify-center gap-1.5 text-center">
-          <div class="w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-lg p-1 flex items-center justify-center border border-border/50 shadow-sm">
-            <img src="${s.logo}" alt="${escapeAttr(s.name)}" class="w-full h-full object-contain" onerror="this.src='https://via.placeholder.com/80?text=${s.code}'"/>
-          </div>
-          <span class="text-[10px] sm:text-[11px] font-bold text-text line-clamp-1 w-full">${escapeHTML(s.name)}</span>
-        </button>
-      `;
-    }).join('');
+  function renderSchoolBar() {
+    $('schoolLogosBar').innerHTML = SCHOOLS.map(s => `
+      <button onclick="filterBySchool('${fSchool===s.code?'全部':s.code}')" title="${escAttr(s.name)}"
+        class="school-logo-chip ${fSchool===s.code?'active':'border-border/70 bg-page/50'} border rounded-xl p-2 w-[108px] sm:w-[132px] shrink-0 flex flex-col items-center justify-center gap-1.5 text-center">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 bg-white rounded-lg p-1 flex items-center justify-center border border-border/50 shadow-sm">
+          <img src="${escAttr(s.logo)}" alt="${escAttr(s.name)}" class="w-full h-full object-contain" onerror="this.src='https://via.placeholder.com/80?text=${s.code}'"/>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-bold text-text line-clamp-1 w-full">${esc(s.name)}</span>
+      </button>`).join('');
   }
 
-  window.handleSchoolLogoClick = (schoolCode) => {
-    // 切換篩選（再點一次已選學校就回復全部）
-    if (currentSchoolFilter === schoolCode) {
-      window.filterBySchool('全部');
-    } else {
-      window.filterBySchool(schoolCode);
-    }
-  };
-
-  window.filterBySchool = (schoolCode) => {
-    currentSchoolFilter = schoolCode;
-    renderSchoolLogosBar();
-
-    const resetBtn = document.getElementById('resetSchoolFilterBtn');
-    const banner = document.getElementById('selectedSchoolBanner');
-    if (schoolCode === '全部') {
-      resetBtn.classList.add('hidden');
-      banner.classList.add('hidden');
-    } else {
-      const s = getSchoolByCodeOrEmail(schoolCode);
-      resetBtn.classList.remove('hidden');
-      banner.classList.remove('hidden');
-      document.getElementById('selectedSchoolLabel').textContent = `目前僅顯示：${s.name}`;
-    }
+  window.filterBySchool = (code) => {
+    fSchool = code;
+    $('resetSchoolFilterBtn').classList.toggle('hidden', code === '全部');
+    $('resetSchoolFilterBtn').classList.toggle('inline-flex', code !== '全部');
+    $('selectedSchoolBanner').classList.toggle('hidden', code === '全部');
+    if (code !== '全部') $('selectedSchoolLabel').textContent = `目前僅顯示：${getSchool(code).name}`;
     window.renderGallery();
   };
-
-  window.showSchoolInfoModal = (schoolCode, e) => {
-    if (e) e.stopPropagation();
-    const s = getSchoolByCodeOrEmail(schoolCode);
-    document.getElementById('infoModalLogo').src = s.logo;
-    document.getElementById('infoModalCode').textContent = s.code;
-    document.getElementById('infoModalName').textContent = s.name;
-    document.getElementById('infoModalFilterBtn').onclick = () => {
-      window.closeSchoolInfoModal();
-      window.filterBySchool(s.code);
-    };
-    document.getElementById('schoolInfoModal').classList.remove('hidden');
-  };
-
-  window.closeSchoolInfoModal = () => document.getElementById('schoolInfoModal').classList.add('hidden');
-  window.showCurrentModalSchoolInfo = () => { if (currentModalSchoolCode) window.showSchoolInfoModal(currentModalSchoolCode); };
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 大廳篩選與渲染
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  const gradeTags = {
-    '一年級': 'tag-g1', '二年級': 'tag-g2', '三年級': 'tag-g3',
-    '四年級': 'tag-g4', '五年級': 'tag-g5', '六年級': 'tag-g6',
-  };
-
-  window.filterGallery = (grade, btn) => {
-    currentGradeFilter = grade;
-    // 同步桌機與手機年級按鈕狀態
-    document.querySelectorAll('.grade-nav-btn').forEach(el => {
-      const match = (grade === '全部' && el.textContent === '全部') || el.textContent === grade.replace('年級','').replace('一','小一').replace('二','小二').replace('三','小三').replace('四','小四').replace('五','小五').replace('六','小六');
-      el.className = match
-        ? "grade-nav-btn px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold bg-text text-white transition-all"
-        : "grade-nav-btn px-3 py-1.5 rounded-full text-xs xl:text-sm font-medium text-muted hover:bg-gray-200 transition-all";
-    });
-    document.querySelectorAll('.grade-mob-btn').forEach(el => {
-      const targetText = grade === '全部' ? '全部年級' : '小' + grade.charAt(0);
-      el.className = el.textContent === targetText
-        ? "grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-text text-white"
-        : "grade-mob-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted";
-    });
-    window.renderGallery();
-  };
-
-  window.filterCategory = (cat, btn) => {
-    document.querySelectorAll('.cat-filter-btn').forEach(el => {
-      el.className = "cat-filter-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-pine hover:text-pine transition-all shadow-sm";
-    });
-    btn.className = "cat-filter-btn active px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold bg-pine text-white transition-all shadow-sm";
-    currentCategoryFilter = cat;
-    window.renderGallery();
-  };
-
-  window.filterStage = (stage, btn) => {
-    document.querySelectorAll('.stage-filter-btn').forEach(el => {
-      el.className = "stage-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-white border border-border text-muted hover:border-amber-500";
-    });
-    btn.className = "stage-filter-btn active px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white transition-all";
-    currentStageFilter = stage;
-    window.renderGallery();
-  };
-
-  window.onSearchInput = (val) => {
-    currentSearchQuery = val.trim().toLowerCase();
-    window.renderGallery();
-  };
-
-  window.changeSort = (sortType) => {
-    currentSort = sortType;
-    window.renderGallery();
+  window.filterGallery = (g) => { fGrade = g; window.renderGallery(); };
+  window.filterCategory = (c) => { fCat = c; window.renderGallery(); };
+  window.filterStage = (s) => { fStage = s; window.renderGallery(); };
+  window.togglePinnedOnly = () => { fPinned = !fPinned; window.renderGallery(); };
+  window.onSearchInput = (v) => { fSearch = v.trim().toLowerCase(); window.renderGallery(); };
+  window.changeSort = (v) => { fSort = v; window.renderGallery(); };
+  window.resetAllFilters = () => {
+    fSchool = fGrade = fCat = fStage = '全部'; fPinned = false; fSearch = ''; fSort = 'time';
+    $('searchInput').value = ''; $('sortSelect').value = 'time';
+    window.filterBySchool('全部');
   };
 
   window.renderGallery = () => {
-    renderSchoolLogosBar();
-    document.getElementById('heroTotalCount').textContent = allWorks.length;
+    renderFilterUI();
+    renderSchoolBar();
+    $('heroTotalCount').textContent = allWorks.length;
 
-    let filtered = [...allWorks];
+    let list = allWorks.filter(w => {
+      const s = getSchool(w.schoolCode || w.username);
+      if (fSchool !== '全部' && s.code !== fSchool) return false;
+      if (fGrade !== '全部' && w.grade !== fGrade) return false;
+      if (fCat !== '全部' && w.category !== fCat) return false;
+      if (fStage !== '全部' && !(Array.isArray(w.stages) && w.stages.includes(fStage))) return false;
+      if (fPinned && !w.isPinned) return false;
+      if (fSearch && !`${w.title||''} ${w.teacherName||''} ${s.name||''} ${w.category||''}`.toLowerCase().includes(fSearch)) return false;
+      return true;
+    }).sort((a, b) => {
+      if (!!a.isPinned !== !!b.isPinned) return b.isPinned ? 1 : -1;
+      if (fSort === 'category' && (a.category||'') !== (b.category||'')) return (a.category||'') < (b.category||'') ? -1 : 1;
+      return (b.updatedAt||0) - (a.updatedAt||0);
+    });
 
-    if (currentSchoolFilter !== '全部') {
-      filtered = filtered.filter(w => getSchoolByCodeOrEmail(w.schoolCode || w.username).code === currentSchoolFilter);
-    }
-    if (currentGradeFilter !== '全部') {
-      filtered = filtered.filter(w => w.grade === currentGradeFilter);
-    }
-    if (currentCategoryFilter !== '全部') {
-      filtered = filtered.filter(w => w.category === currentCategoryFilter);
-    }
-    if (currentStageFilter !== '全部') {
-      filtered = filtered.filter(w => Array.isArray(w.stages) && w.stages.includes(currentStageFilter));
-    }
-    if (currentSearchQuery) {
-      filtered = filtered.filter(w => {
-        const s = getSchoolByCodeOrEmail(w.schoolCode || w.username);
-        const hay = `${w.title || ''} ${w.teacherName || ''} ${s.name || ''} ${w.category || ''}`.toLowerCase();
-        return hay.includes(currentSearchQuery);
-      });
-    }
-
-    if (currentSort === 'time') {
-      filtered.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-    } else if (currentSort === 'category') {
-      filtered.sort((a, b) => {
-        const catA = a.category || '';
-        const catB = b.category || '';
-        if (catA < catB) return -1;
-        if (catA > catB) return 1;
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
-    }
-
-    const grid = document.getElementById('artworkGrid');
-    const emptyEl = document.getElementById('emptyState');
-
-    if (filtered.length === 0) {
-      grid.innerHTML = '';
-      if (document.getElementById('loadingState').classList.contains('hidden') && document.getElementById('errorState').classList.contains('hidden')) {
-        emptyEl.classList.remove('hidden');
+    if (!list.length) {
+      $('artworkGrid').innerHTML = '';
+      if ($('loadingState').classList.contains('hidden') && $('errorState').classList.contains('hidden')) {
+        const conds = [fSchool!=='全部'&&getSchool(fSchool).name, fGrade!=='全部'&&fGrade, fCat!=='全部'&&fCat, fStage!=='全部'&&fStage, fPinned&&'精選教材', fSearch&&`關鍵字「${fSearch}」`].filter(Boolean);
+        $('activeFilterSummary').textContent = conds.length ? `目前篩選條件：${conds.join(' + ')}` : '資源庫目前尚未有發佈的作品。';
+        $('emptyState').classList.remove('hidden');
       }
       return;
     }
-    emptyEl.classList.add('hidden');
+    $('emptyState').classList.add('hidden');
 
-    grid.innerHTML = filtered.map(w => {
-      const school = getSchoolByCodeOrEmail(w.schoolCode || w.username);
-      const categoryTag = w.category ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-pine shadow-sm border border-black/5">${escapeHTML(w.category)}</span>` : '';
-      const stagePills = Array.isArray(w.stages) && w.stages.length > 0
-        ? `<div class="flex flex-wrap gap-1 mt-2">${w.stages.map(st => `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70">${escapeHTML(st)}</span>`).join('')}</div>`
-        : '';
-
+    $('artworkGrid').innerHTML = list.map(w => {
+      const s = getSchool(w.schoolCode || w.username);
+      const pin = w.isPinned ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold text-pine text-[10px] font-bold shadow-sm"><svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>精選</span>` : '';
+      const stages = (w.stages||[]).length ? `<div class="flex flex-wrap gap-1 mt-2">${w.stages.map(st=>`<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70">${esc(st)}</span>`).join('')}</div>` : '';
       return `
-      <div class="artwork-card bg-surface rounded-2xl border border-border overflow-hidden flex flex-col cursor-pointer" onclick="openPreviewModal('${w.id}')">
+      <div class="artwork-card bg-surface rounded-2xl border ${w.isPinned?'border-gold ring-1 ring-gold/40':'border-border'} overflow-hidden flex flex-col cursor-pointer" onclick="openPreviewModal('${w.id}')">
         <div class="h-36 sm:h-40 relative bg-gray-50 border-b border-border overflow-hidden group">
-          <iframe sandbox="allow-scripts allow-same-origin" srcdoc="${escapeAttr(w.htmlCode)}" class="absolute inset-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none opacity-85 group-hover:opacity-100"></iframe>
-          <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${gradeTags[w.grade] || 'bg-gray-100 text-gray-700'} shadow-sm border border-black/5">${escapeHTML(w.grade)}</span>
-          <div class="absolute top-2.5 right-2.5">${categoryTag}</div>
+          <iframe sandbox="allow-scripts allow-same-origin" srcdoc="${escAttr(w.htmlCode)}" class="absolute inset-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none opacity-85 group-hover:opacity-100"></iframe>
+          <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${gradeBadgeCls(w.grade)} shadow-sm border border-black/5">${esc(w.grade)}</span>${pin}</div>
+          ${w.category ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-pine shadow-sm border border-black/5">${esc(w.category)}</span>` : ''}
         </div>
         <div class="p-4 flex-1 flex flex-col">
-          <h3 class="font-bold text-text text-sm sm:text-base mb-2 line-clamp-1">${escapeHTML(w.title)}</h3>
-          
+          <h3 class="font-bold text-text text-sm sm:text-base mb-2 line-clamp-1">${esc(w.title)}</h3>
           <div class="flex items-center gap-2 mt-auto">
-            <!-- 點擊校章看學校全稱 -->
-            <button type="button" onclick="showSchoolInfoModal('${school.code}', event)" title="點擊查看學校全稱：${escapeAttr(school.name)}"
-              class="w-8 h-8 rounded-lg bg-white border border-border p-0.5 shrink-0 hover:border-pine hover:scale-105 transition-all shadow-sm">
-              <img src="${school.logo}" alt="${escapeAttr(school.name)}" class="w-full h-full object-contain" />
-            </button>
+            <button type="button" onclick="showSchoolInfoModal('${s.code}',event)" title="查看學校全稱：${escAttr(s.name)}" class="w-8 h-8 rounded-lg bg-white border border-border p-0.5 shrink-0 hover:border-pine shadow-sm"><img src="${escAttr(s.logo)}" alt="${escAttr(s.name)}" class="w-full h-full object-contain"/></button>
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-pine truncate">${escapeHTML(w.teacherName || w.username || '老師')}</p>
-              <p class="text-[10px] text-muted truncate cursor-pointer hover:underline" onclick="showSchoolInfoModal('${school.code}', event)">${escapeHTML(school.name)}</p>
+              <p class="text-xs font-bold text-pine truncate">${esc(w.teacherName||w.username||'老師')}</p>
+              <p class="text-[10px] text-muted truncate hover:underline" onclick="showSchoolInfoModal('${s.code}',event)">${esc(s.name)}</p>
             </div>
-            <button type="button" onclick="copyWorkLink('${w.id}', event)" title="複製獨立分享連結"
-              class="px-2.5 py-1.5 rounded-lg bg-page hover:bg-gray-200 text-pine text-[11px] font-bold shrink-0 transition-colors">
-              🔗 複製
-            </button>
-          </div>
-          ${stagePills}
+            <button type="button" onclick="copyWorkLink('${w.id}',event)" class="px-2.5 py-1.5 rounded-lg bg-page hover:bg-gray-200 text-pine text-[11px] font-bold shrink-0">複製</button>
+          </div>${stages}
         </div>
       </div>`;
     }).join('');
   };
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 上傳與編輯作品
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  window.selectGrade = (btn, grade) => {
-    document.querySelectorAll('.grade-btn').forEach(el => el.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('selectedGrade').value = grade;
-  };
+  window.selectGrade = (g) => { $('selectedGrade').value = g; renderUploadTagUI(); window.markFormDirty(); };
+  window.selectCategory = (c) => { $('selectedCategory').value = c; renderUploadTagUI(); window.markFormDirty(); };
+  window.toggleStage = (st) => { const i = selectedStages.indexOf(st); i > -1 ? selectedStages.splice(i,1) : selectedStages.push(st); renderUploadTagUI(); window.markFormDirty(); };
+  window.updateLivePreview = () => { $('livePreviewIframe').srcdoc = $('htmlCode').value; updateSizeBadge(); };
 
-  window.selectCategory = (btn, cat) => {
-    document.querySelectorAll('.cat-btn').forEach(el => {
-      el.classList.remove('active', 'border-peach', 'text-peach', 'bg-red-50');
-      el.classList.add('border-border', 'text-muted', 'bg-white');
-    });
-    btn.classList.remove('border-border', 'text-muted', 'bg-white');
-    btn.classList.add('active', 'border-peach', 'text-peach', 'bg-red-50');
-    document.getElementById('selectedCategory').value = cat;
-  };
-
-  window.toggleStage = (btn, stage) => {
-    const idx = selectedStages.indexOf(stage);
-    if (idx > -1) {
-      selectedStages.splice(idx, 1);
-      btn.classList.remove('active');
-    } else {
-      selectedStages.push(stage);
-      btn.classList.add('active');
-    }
-  };
-
-  window.updateLivePreview = () => {
-    document.getElementById('livePreviewIframe').srcdoc = document.getElementById('htmlCode').value;
-  };
-
-  window.handleFileUpload = (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
+  window.handleFileUpload = (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    if (!/\.(html|htm)$/i.test(file.name)) { e.target.value = ''; return alert('請選擇 .html 或 .htm 網頁檔案。'); }
+    if (file.size > MAX_HARD_BYTES) { e.target.value = ''; return alert(`檔案大小為 ${Math.round(file.size/1024)} KB（超過 950 KB 安全上限），請勿內嵌大型圖片編碼。`); }
     const reader = new FileReader();
-    reader.onload = (e) => {
-      document.getElementById('htmlCode').value = e.target.result;
-      window.updateLivePreview();
-      window.showToast('HTML 檔案已成功載入！');
-    };
-    reader.readAsText(file);
-    event.target.value = '';
+    reader.onload = (ev) => { $('htmlCode').value = ev.target.result; window.markFormDirty(); window.updateLivePreview(); window.showToast('HTML 檔案已載入'); };
+    reader.readAsText(file); e.target.value = '';
   };
 
   window.handleUpload = async () => {
     if (!currentUser) return window.showSection('auth');
-    
-    const title = document.getElementById('artworkTitle').value.trim();
-    const rawTeacher = document.getElementById('teacherName').value.trim();
-    let url = document.getElementById('artworkUrl').value.trim();
-    const grade = document.getElementById('selectedGrade').value;
-    const category = document.getElementById('selectedCategory').value;
-    const htmlCode = document.getElementById('htmlCode').value.trim();
-    const editId = document.getElementById('editingWorkId').value;
+    const title = $('artworkTitle').value.trim(), rawT = $('teacherName').value.trim(), grade = $('selectedGrade').value, category = $('selectedCategory').value, htmlCode = $('htmlCode').value.trim(), editId = $('editingWorkId').value;
+    let url = $('artworkUrl').value.trim();
 
-    if (!title || !rawTeacher || !grade || !category || !htmlCode) {
-      return alert('請填寫必填欄位：作品名稱、教師署名、年級、數學範疇及 HTML 代碼！');
-    }
+    if (!title || !rawT || !grade || !category || !htmlCode) return alert('請填寫必填欄位：作品名稱、教師署名、年級、數學範疇及 HTML 代碼。');
+    if (url && !validUrl(url)) return alert('跳轉連結格式不正確，請輸入完整網址或留空讓系統自動產生。');
+    if (new Blob([htmlCode]).size > MAX_HARD_BYTES) return alert('HTML 代碼超過 950 KB 安全上限，請縮減後再儲存。');
 
-    const teacherName = rawTeacher.endsWith('老師') ? rawTeacher : `${rawTeacher} 老師`;
-
+    const teacherName = rawT.endsWith('老師') ? rawT : `${rawT} 老師`;
     try {
-      document.getElementById('uploadBtn').disabled = true;
-      document.getElementById('uploadBtn').textContent = '儲存發佈中...';
-
-      const targetId = editId ? editId : doc(collection(db, "works")).id;
-
-      if (!url) {
-        const baseUrl = window.location.origin + window.location.pathname;
-        url = `${baseUrl}?id=${targetId}`;
-      } else {
-        url = formatLink(url);
-      }
-
-      const newWorkData = {
-        title,
-        teacherName,
-        url,
-        grade,
-        category,
-        stages: [...selectedStages],
-        htmlCode,
-        userId: currentUser.uid,
-        schoolCode: currentUser.schoolCode,
-        schoolName: currentUser.schoolName,
-        username: `${currentUser.schoolName} - ${teacherName}`,
-        updatedAt: Date.now()
-      };
+      $('uploadBtn').disabled = true; $('uploadBtn').textContent = '儲存發佈中...';
+      const targetId = editId || doc(collection(db, "works")).id;
+      url = url ? fmtUrl(url) : `${location.origin}${location.pathname}?id=${targetId}`;
 
       if (editId) {
-        const workRef = doc(db, "works", editId);
-        const oldWork = allWorks.find(w => w.id === editId);
-        let newHistory = oldWork.history || [];
-        if (oldWork.htmlCode !== htmlCode || oldWork.url !== newWorkData.url) {
-          newHistory.unshift({
-            code: oldWork.htmlCode,
-            url: oldWork.url,
-            teacherName: oldWork.teacherName || '',
-            editedBy: teacherName,
-            timestamp: oldWork.updatedAt
-          });
+        const old = allWorks.find(w => w.id === editId);
+        if (!old) throw new Error('找不到原作品資料');
+        const ownerSchool = old.schoolName || getSchool(old.schoolCode).name;
+        const editorLabel = old.userId !== currentUser.uid ? `${currentUser.schoolName} (管理員)` : teacherName;
+        if (old.htmlCode !== htmlCode || old.url !== url || old.title !== title) {
+          await addDoc(collection(db, "works", editId, "history"), { code:old.htmlCode, url:old.url||'', title:old.title||'', teacherName:old.teacherName||'', editedBy:editorLabel, timestamp:old.updatedAt||Date.now() });
         }
-        newWorkData.history = newHistory;
-        await updateDoc(workRef, newWorkData);
-        window.showToast('作品已更新！');
+        await updateDoc(doc(db, "works", editId), { title, teacherName, url, grade, category, stages:[...selectedStages], htmlCode, userId:old.userId, schoolCode:old.schoolCode, schoolName:ownerSchool, username:`${ownerSchool} - ${teacherName}`, lastEditedBy:editorLabel, updatedAt:Date.now() });
+        window.showToast('作品已成功更新');
       } else {
-        newWorkData.createdAt = Date.now();
-        newWorkData.history = [];
-        newWorkData.isDeleted = false;
-        await setDoc(doc(db, "works", targetId), newWorkData);
-        window.showToast('作品發佈成功！');
+        await setDoc(doc(db, "works", targetId), { title, teacherName, url, grade, category, stages:[...selectedStages], htmlCode, userId:currentUser.uid, schoolCode:currentUser.schoolCode, schoolName:currentUser.schoolName, username:`${currentUser.schoolName} - ${teacherName}`, isPinned:false, isDeleted:false, createdAt:Date.now(), updatedAt:Date.now() });
+        window.showToast('作品發佈成功');
       }
-      
-      window.resetUploadForm();
-      await window.loadAndRenderGallery(true);
-      window.showSection('gallery');
-    } catch (e) {
-      console.error(e);
-      alert('發佈失敗，請檢查網絡狀態或 Firebase 安全規則設定。');
-    } finally {
-      document.getElementById('uploadBtn').disabled = false;
-      document.getElementById('uploadBtn').textContent = '儲存並發佈';
-    }
+      isFormDirty = false; window.resetUploadForm(); await window.loadAndRenderGallery(true); window.showSection('gallery');
+    } catch (e) { console.error(e); alert('發佈失敗：' + (e.message || '請檢查網絡狀態')); }
+    finally { $('uploadBtn').disabled = false; $('uploadBtn').textContent = '儲存並發佈'; }
   };
 
-  window.editWork = (workId) => {
-    const work = allWorks.find(w => w.id === workId);
-    if (!work || work.userId !== currentUser?.uid) return;
-    
-    document.getElementById('artworkTitle').value = work.title;
-    document.getElementById('teacherName').value = (work.teacherName || '').replace(/\s*老師$/, '');
-    document.getElementById('artworkUrl').value = work.url || '';
-    document.getElementById('htmlCode').value = work.htmlCode;
-    document.getElementById('editingWorkId').value = workId;
-    document.getElementById('uploadPageTitle').textContent = '編輯本校教材網頁';
-    
-    document.querySelectorAll('.grade-btn').forEach(b => {
-      b.classList.toggle('active', b.textContent === work.grade);
-      if (b.textContent === work.grade) document.getElementById('selectedGrade').value = work.grade;
-    });
-
-    document.querySelectorAll('.cat-btn').forEach(b => {
-      const match = b.textContent === work.category;
-      b.classList.toggle('active', match);
-      b.classList.toggle('border-peach', match);
-      b.classList.toggle('text-peach', match);
-      b.classList.toggle('bg-red-50', match);
-      b.classList.toggle('border-border', !match);
-      b.classList.toggle('text-muted', !match);
-      b.classList.toggle('bg-white', !match);
-      if (match) document.getElementById('selectedCategory').value = work.category;
-    });
-
-    selectedStages = Array.isArray(work.stages) ? [...work.stages] : [];
-    document.querySelectorAll('.stage-btn').forEach(b => {
-      b.classList.toggle('active', selectedStages.includes(b.textContent));
-    });
-    
-    window.updateLivePreview();
-    window.closeProfilePanel();
-    window.showSection('upload');
+  window.editWork = (id) => {
+    const w = allWorks.find(x => x.id === id);
+    if (!w || !currentUser || (w.userId !== currentUser.uid && !currentUser.isAdmin)) return;
+    const owner = getSchool(w.schoolCode || w.username), isHelp = w.userId !== currentUser.uid;
+    $('artworkTitle').value = w.title; $('teacherName').value = (w.teacherName||'').replace(/\s*老師$/,''); $('artworkUrl').value = w.url||''; $('htmlCode').value = w.htmlCode;
+    $('editingWorkId').value = id; $('selectedGrade').value = w.grade; $('selectedCategory').value = w.category;
+    selectedStages = Array.isArray(w.stages) ? [...w.stages] : [];
+    $('uploadPageTitle').textContent = isHelp ? '管理員協助編輯教材' : '編輯本校教材網頁';
+    $('uploadSchoolLogo').src = owner.logo;
+    $('uploadSchoolBannerText').textContent = isHelp ? `原發佈學校：${owner.name}（由 ${currentUser.schoolName} 管理員協助修改，原擁有權不變）` : `發佈學校：${owner.name} (${owner.code})`;
+    renderUploadTagUI(); window.updateLivePreview(); isFormDirty = false; window.closePreview(); window.closeProfilePanel(); window.showSection('upload');
   };
 
   window.resetUploadForm = () => {
-    document.getElementById('artworkTitle').value = '';
-    document.getElementById('teacherName').value = '';
-    document.getElementById('artworkUrl').value = '';
-    document.getElementById('htmlCode').value = '<!DOCTYPE html>\n<html>\n<body>\n  <h1>數學互動教材</h1>\n</body>\n</html>';
-    document.getElementById('selectedGrade').value = '';
-    document.getElementById('selectedCategory').value = '';
-    document.getElementById('editingWorkId').value = '';
-    document.getElementById('uploadPageTitle').textContent = '發佈新教材網頁';
-    selectedStages = [];
-    document.querySelectorAll('.grade-btn, .stage-btn').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.cat-btn').forEach(el => {
-      el.classList.remove('active', 'border-peach', 'text-peach', 'bg-red-50');
-      el.classList.add('border-border', 'text-muted', 'bg-white');
-    });
-    window.updateLivePreview();
+    ['artworkTitle','teacherName','artworkUrl','selectedGrade','selectedCategory','editingWorkId'].forEach(id => $(id).value = '');
+    $('htmlCode').value = '<!DOCTYPE html>\n<html>\n<body>\n  <h1>數學互動教材</h1>\n</body>\n</html>';
+    $('uploadPageTitle').textContent = '發佈新教材網頁';
+    if (currentUser) { $('uploadSchoolLogo').src = currentUser.logo; $('uploadSchoolBannerText').textContent = `發佈學校：${currentUser.schoolName} (${currentUser.schoolCode})`; }
+    selectedStages = []; renderUploadTagUI(); window.updateLivePreview(); isFormDirty = false;
   };
 
-  window.deleteWork = async (workId) => {
-    const work = allWorks.find(w => w.id === workId);
-    const teacherLabel = work?.teacherName || '本校老師';
-    if (!confirm(`確定要刪除【${teacherLabel}】發佈的「${work?.title || ''}」嗎？\n（刪除後可由管理員從後台還原紀錄）`)) return;
+  window.deleteWork = async (id) => {
+    const w = allWorks.find(x => x.id === id); if (!w) return;
+    const prefix = w.userId !== currentUser?.uid ? '管理員下架確認：' : '刪除確認：';
+    if (!confirm(`${prefix}確定要移除【${getSchool(w.schoolCode||w.username).name} - ${w.teacherName||'老師'}】的「${w.title}」嗎？\n\n注意：下架後前台將無法再看到或還原此作品。`)) return;
     try {
-      await updateDoc(doc(db, "works", workId), { isDeleted: true, deletedAt: Date.now() });
-      window.showToast('作品已刪除');
-      await window.loadAndRenderGallery(true);
-      window.renderProfileWorks();
-    } catch(e) {
-      console.error(e);
-      alert('刪除失敗');
-    }
+      await updateDoc(doc(db, "works", id), { isDeleted:true, deletedAt:Date.now(), deletedBy:currentUser.schoolCode });
+      window.showToast('作品已下架移除'); window.closePreview(); await window.loadAndRenderGallery(true); window.renderProfileWorks();
+    } catch { alert('下架失敗，請確認權限設定'); }
   };
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 本校作品面板 & 歷史代碼紀錄
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  window.openProfilePanel = () => {
-    if (!currentUser) return;
+  window.togglePinWork = async (id) => {
+    if (!currentUser?.isAdmin) return;
+    const w = allWorks.find(x => x.id === id); if (!w) return;
+    const next = !w.isPinned;
+    try {
+      await updateDoc(doc(db, "works", id), { isPinned: next });
+      w.isPinned = next;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(allWorks)); } catch {}
+      window.showToast(next ? '已設為精選置頂教材' : '已取消精選置頂');
+      window.renderGallery();
+      if (!$('profileOverlay').classList.contains('hidden')) window.renderProfileWorks();
+      if (previewWorkId === id && !$('previewModal').classList.contains('hidden')) updateModalManageBar(w);
+    } catch { alert('設定精選失敗，請檢查網路或安全規則。'); }
+  };
+
+  window.openProfilePanel = () => { if (!currentUser) return; profileTab='mine'; adminSearch=''; if($('adminPanelSearchInput'))$('adminPanelSearchInput').value=''; window.switchProfileTab('mine'); $('profileOverlay').classList.remove('hidden'); $('profilePanel').style.transform='translateX(0)'; document.body.style.overflow='hidden'; };
+  window.closeProfilePanel = () => { $('profileOverlay').classList.add('hidden'); $('profilePanel').style.transform='translateX(100%)'; document.body.style.overflow=''; };
+  window.switchProfileTab = (tab) => {
+    profileTab = tab; const isM = tab === 'mine';
+    $('tabPanelMine').className = isM ? "flex-1 py-1.5 text-xs font-bold rounded-lg bg-surface shadow-sm text-pine" : "flex-1 py-1.5 text-xs font-medium rounded-lg text-muted";
+    $('tabPanelAll').className = !isM ? "flex-1 py-1.5 text-xs font-bold rounded-lg bg-surface shadow-sm text-pine" : "flex-1 py-1.5 text-xs font-medium rounded-lg text-muted";
+    $('adminPanelSearchBox').classList.toggle('hidden', isM);
     window.renderProfileWorks();
-    document.getElementById('profileOverlay').classList.remove('hidden');
-    document.getElementById('profilePanel').style.transform = 'translateX(0)';
-    document.body.style.overflow = 'hidden';
   };
-
-  window.closeProfilePanel = () => {
-    document.getElementById('profileOverlay').classList.add('hidden');
-    document.getElementById('profilePanel').style.transform = 'translateX(100%)';
-    document.body.style.overflow = '';
-  };
+  window.onAdminSearchInput = (v) => { adminSearch = v.trim().toLowerCase(); window.renderProfileWorks(); };
 
   window.renderProfileWorks = () => {
     if (!currentUser) return;
-    const works = allWorks.filter(w => w.userId === currentUser.uid);
-    const list = document.getElementById('profileWorksList');
-    if (works.length === 0) {
-      list.innerHTML = '<p class="text-center text-muted mt-10 text-sm">本校尚未發佈任何資源</p>';
-      return;
+    let list = (currentUser.isAdmin && profileTab === 'all') ? [...allWorks] : allWorks.filter(w => w.userId === currentUser.uid);
+    if (currentUser.isAdmin && profileTab === 'all' && adminSearch) {
+      list = list.filter(w => `${w.title||''} ${w.teacherName||''} ${getSchool(w.schoolCode||w.username).name||''}`.toLowerCase().includes(adminSearch));
     }
-
-    list.innerHTML = works.map(w => {
-      const safeUrl = formatLink(w.url);
-      return `
-      <div class="border border-border rounded-xl p-3.5 shadow-sm bg-white">
-        <div class="flex justify-between items-start gap-2 mb-1">
-          <h4 class="font-bold text-pine text-sm line-clamp-1">${escapeHTML(w.title)}</h4>
-          <span class="text-[10px] text-muted shrink-0">${new Date(w.updatedAt).toLocaleDateString()}</span>
-        </div>
-        <p class="text-xs font-semibold text-peach mb-2">👨‍🏫 ${escapeHTML(w.teacherName || '本校老師')} · ${escapeHTML(w.grade)}</p>
-        <a href="${escapeAttr(safeUrl)}" target="_blank" class="text-[11px] text-blue-600 hover:underline mb-3 block truncate">
-          🔗 ${escapeHTML(safeUrl)}
-        </a>
-        <div class="flex gap-2">
-          <button onclick="editWork('${w.id}')" class="flex-1 py-1.5 bg-page text-text text-xs font-bold rounded border border-border hover:bg-gray-200">編輯</button>
-          <button onclick="viewHistory('${w.id}')" class="flex-1 py-1.5 bg-pine text-white text-xs font-bold rounded hover:bg-mint">歷史紀錄</button>
-          <button onclick="deleteWork('${w.id}')" class="px-3 py-1.5 bg-red-50 text-peach text-xs font-bold rounded hover:bg-red-100">刪除</button>
+    $('profileWorksList').innerHTML = !list.length ? `<p class="text-center text-muted mt-10 text-sm">${profileTab==='all'?'找不到符合的聯校作品':'本校尚未發佈任何資源'}</p>` : list.map(w => {
+      const s = getSchool(w.schoolCode||w.username), u = fmtUrl(w.url);
+      return `<div class="border ${w.isPinned?'border-gold bg-amber-50/30':'border-border bg-white'} rounded-xl p-3.5 shadow-sm">
+        <div class="flex justify-between items-start gap-2 mb-1"><div class="flex items-center gap-1.5 min-w-0">${w.isPinned?'<span class="px-1.5 py-0.5 rounded bg-gold text-pine text-[9px] font-bold shrink-0">精選</span>':''}<h4 class="font-bold text-pine text-sm line-clamp-1">${esc(w.title)}</h4></div><span class="text-[10px] text-muted shrink-0">${new Date(w.updatedAt).toLocaleDateString()}</span></div>
+        <p class="text-xs font-semibold text-muted mb-2 truncate">${esc(s.name)} · ${esc(w.teacherName||'老師')} · ${esc(w.grade)}</p>
+        <a href="${escAttr(u)}" target="_blank" class="text-[11px] text-blue-600 hover:underline mb-3 block truncate">${esc(u)}</a>
+        <div class="flex flex-wrap gap-1.5">
+          ${currentUser.isAdmin?`<button onclick="togglePinWork('${w.id}')" class="px-2.5 py-1.5 ${w.isPinned?'bg-amber-100 text-amber-800 border-amber-300':'bg-white text-muted border-border'} border text-[11px] font-bold rounded hover:border-gold">${w.isPinned?'取消精選':'設為精選'}</button>`:''}
+          <button onclick="editWork('${w.id}')" class="flex-1 py-1.5 bg-page text-text text-[11px] font-bold rounded border border-border hover:bg-gray-200">編輯</button>
+          <button onclick="viewHistory('${w.id}')" class="flex-1 py-1.5 bg-pine text-white text-[11px] font-bold rounded hover:bg-mint">歷史代碼</button>
+          <button onclick="deleteWork('${w.id}')" class="px-2.5 py-1.5 bg-red-50 text-peach text-[11px] font-bold rounded hover:bg-red-100">下架</button>
         </div>
       </div>`;
     }).join('');
   };
 
-  window.viewHistory = (workId) => {
-    const work = allWorks.find(w => w.id === workId);
-    if (!work) return;
-    document.getElementById('historyModalTitle').textContent = `[${work.title}] 版本紀錄`;
-    
-    const allVersions = [
-      { title: '最新版本 (目前)', by: work.teacherName || '', code: work.htmlCode, time: work.updatedAt }, 
-      ...(work.history || []).map((h, i) => ({
-        title: `備份版本 #${(work.history.length || 0) - i}`,
-        by: h.editedBy || h.teacherName || '',
-        code: h.code,
-        time: h.timestamp
-      }))
+  window.viewHistory = async (id) => {
+    const w = allWorks.find(x => x.id === id); if (!w) return;
+    $('historyModalTitle').textContent = `[${w.title}] 歷史代碼紀錄`;
+    $('historyVersionList').innerHTML = '<p class="text-xs text-muted p-2">載入歷史版本中...</p>';
+    $('historyCodeViewer').value = w.htmlCode || '';
+    $('historyModal').classList.remove('hidden');
+
+    let sub = [];
+    try { sub = (await getDocs(query(collection(db, "works", id, "history"), orderBy("timestamp","desc")))).docs.map(d => d.data()); } catch {}
+    const merged = [...sub, ...(Array.isArray(w.history)?w.history:[])].sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+    const versions = [
+      { title:'最新版本 (目前線上版)', by:w.lastEditedBy||w.teacherName||'', code:w.htmlCode, time:w.updatedAt },
+      ...merged.map((h,i) => ({ title:`備份版本 #${merged.length-i}`, by:h.editedBy||h.teacherName||'', code:h.code, time:h.timestamp }))
     ];
-
-    const listDiv = document.getElementById('historyVersionList');
-    listDiv.innerHTML = allVersions.map((v, i) => `
-      <div class="p-2.5 border border-border rounded bg-white cursor-pointer hover:border-pine transition-colors ${i===0?'border-pine border-2':''}" 
-           onclick="showHistoryCode(${i}, this)">
+    $('historyVersionList').innerHTML = versions.map((v,i) => `
+      <div class="p-2.5 border border-border rounded bg-white cursor-pointer hover:border-pine ${i===0?'border-pine border-2':''}" onclick="showHistoryCode(${i},this)">
         <p class="text-xs sm:text-sm font-bold text-text">${v.title}</p>
-        ${v.by ? `<p class="text-[11px] text-pine font-medium">記錄者：${escapeHTML(v.by)}</p>` : ''}
+        ${v.by?`<p class="text-[11px] text-pine font-medium">操作者：${esc(v.by)}</p>`:''}
         <p class="text-[10px] text-muted">${new Date(v.time).toLocaleString('zh-TW')}</p>
-      </div>
-    `).join('');
-
-    window.currentHistoryData = allVersions;
-    window.showHistoryCode(0, listDiv.firstElementChild);
-    document.getElementById('historyModal').classList.remove('hidden');
+      </div>`).join('');
+    window.currentHistoryData = versions; window.currentHistoryWorkId = id;
+    window.showHistoryCode(0, $('historyVersionList').firstElementChild);
   };
 
-  window.showHistoryCode = (index, element) => {
-    const siblings = document.getElementById('historyVersionList').children;
-    for(let el of siblings) { el.classList.remove('border-pine', 'border-2'); }
-    element.classList.add('border-pine', 'border-2');
-    
-    const codeStr = window.currentHistoryData[index].code;
-    document.getElementById('historyCodeViewer').value = codeStr;
-    document.getElementById('copyHistoryBtn').onclick = () => {
-      navigator.clipboard.writeText(codeStr);
-      window.showToast('代碼已複製');
-    };
+  window.showHistoryCode = (i, el) => {
+    for (let c of $('historyVersionList').children) c.classList.remove('border-pine','border-2');
+    if (el) el.classList.add('border-pine','border-2');
+    const code = window.currentHistoryData[i].code || '';
+    $('historyCodeViewer').value = code;
+    $('copyHistoryBtn').onclick = () => { navigator.clipboard.writeText(code); window.showToast('代碼已複製到剪貼板'); };
+    $('restoreHistoryBtn').onclick = () => { window.closeHistoryModal(); window.editWork(window.currentHistoryWorkId); $('htmlCode').value = code; window.markFormDirty(); window.updateLivePreview(); window.showToast('已載入選定版本至編輯器，確認後請儲存並發佈'); };
   };
+  window.closeHistoryModal = () => $('historyModal').classList.add('hidden');
 
-  window.closeHistoryModal = () => document.getElementById('historyModal').classList.add('hidden');
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 📊 資源統計彈窗（總數 + 年級/範疇分佈 + 聯校數據）
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   window.openStatsModal = () => {
-    const total = allWorks.length;
-    const grades = ['一年級','二年級','三年級','四年級','五年級','六年級'];
-    const strands = ['數範疇(N)','度量範疇(M)','圖形與空間範疇(S)','數據處理範疇(D)','代數範疇(A)'];
-    const stages = ['預習','課堂活動','課後延伸'];
+    const total = allWorks.length, pinned = allWorks.filter(w => w.isPinned).length;
+    const sCounts = SCHOOLS.map(s => ({ ...s, count: allWorks.filter(w => getSchool(w.schoolCode||w.username).code === s.code).length }));
+    const maxS = Math.max(1, ...sCounts.map(s => s.count));
+    const gCounts = GRADES.map(g => ({ ...g, count: allWorks.filter(w => w.grade === g.val).length }));
+    const cCounts = STRANDS.map(c => ({ ...c, count: allWorks.filter(w => w.category === c.val).length }));
+    const stCounts = STAGES.map(st => ({ label: st, count: allWorks.filter(w => (w.stages||[]).includes(st)).length }));
 
-    const schoolCounts = SCHOOLS.map(s => ({
-      ...s,
-      count: allWorks.filter(w => getSchoolByCodeOrEmail(w.schoolCode || w.username).code === s.code).length
-    }));
-    const maxSchoolCount = Math.max(1, ...schoolCounts.map(s => s.count));
-
-    const gradeCounts = grades.map(g => ({ label: g, count: allWorks.filter(w => w.grade === g).length }));
-    const strandCounts = strands.map(st => ({ label: st, count: allWorks.filter(w => w.category === st).length }));
-    const stageCounts = stages.map(sg => ({ label: sg, count: allWorks.filter(w => Array.isArray(w.stages) && w.stages.includes(sg)).length }));
-
-    document.getElementById('statsContent').innerHTML = `
-      <!-- 總資源概覽 -->
+    $('statsContent').innerHTML = `
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-4 rounded-2xl bg-pine text-white">
-          <p class="text-xs text-white/70 font-bold mb-1">全庫總資源數</p>
-          <p class="text-3xl font-bold">${total}</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-page border border-border">
-          <p class="text-xs text-muted font-bold mb-1">協作學校</p>
-          <p class="text-3xl font-bold text-pine">${SCHOOLS.length}</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-page border border-border">
-          <p class="text-xs text-muted font-bold mb-1">涵蓋年級</p>
-          <p class="text-3xl font-bold text-pine">${gradeCounts.filter(g=>g.count>0).length} <span class="text-sm font-normal text-muted">/ 6</span></p>
-        </div>
-        <div class="p-4 rounded-2xl bg-page border border-border">
-          <p class="text-xs text-muted font-bold mb-1">涵蓋範疇</p>
-          <p class="text-3xl font-bold text-peach">${strandCounts.filter(s=>s.count>0).length} <span class="text-sm font-normal text-muted">/ 5</span></p>
-        </div>
+        <div class="p-4 rounded-2xl bg-pine text-white"><p class="text-xs text-white/70 font-bold mb-1">全庫總資源數</p><p class="text-3xl font-bold">${total}</p></div>
+        <div class="p-4 rounded-2xl bg-page border border-border"><p class="text-xs text-muted font-bold mb-1">協作學校</p><p class="text-3xl font-bold text-pine">${SCHOOLS.length}</p></div>
+        <div class="p-4 rounded-2xl bg-page border border-border"><p class="text-xs text-muted font-bold mb-1">精選置頂教材</p><p class="text-3xl font-bold text-amber-600">${pinned}</p></div>
+        <div class="p-4 rounded-2xl bg-page border border-border"><p class="text-xs text-muted font-bold mb-1">涵蓋範疇</p><p class="text-3xl font-bold text-peach">${cCounts.filter(c=>c.count>0).length} <span class="text-sm font-normal text-muted">/ 5</span></p></div>
       </div>
-
-      <!-- 聯校數據（7間學校上載分佈） -->
       <div class="border border-border rounded-2xl p-4 sm:p-5 bg-page/40">
-        <h4 class="text-sm sm:text-base font-bold text-pine mb-4">🏫 聯校數據：各校資源數量分佈</h4>
-        <div class="space-y-3">
-          ${schoolCounts.map(s => {
-            const pct = total > 0 ? Math.round((s.count / maxSchoolCount) * 100) : 0;
-            return `
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-white border border-border p-0.5 shrink-0 flex items-center justify-center">
-                  <img src="${s.logo}" alt="${escapeAttr(s.name)}" class="w-full h-full object-contain"/>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
-                    <span class="text-text truncate pr-2">${escapeHTML(s.name)}</span>
-                    <span class="text-pine shrink-0">${s.count} 份</span>
-                  </div>
-                  <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-pine rounded-full transition-all" style="width:${pct}%"></div>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
+        <h4 class="text-sm sm:text-base font-bold text-pine mb-4">聯校數據：各校資源數量分佈</h4>
+        <div class="space-y-3">${sCounts.map(s => `
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-white border border-border p-0.5 shrink-0 flex items-center justify-center"><img src="${escAttr(s.logo)}" class="w-full h-full object-contain"/></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between text-xs sm:text-sm font-bold mb-1"><span class="truncate pr-2">${esc(s.name)}</span><span class="text-pine shrink-0">${s.count} 份</span></div>
+              <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden"><div class="h-full bg-pine rounded-full" style="width:${total?Math.round(s.count/maxS*100):0}%"></div></div>
+            </div>
+          </div>`).join('')}</div>
       </div>
-
-      <!-- 年級 & 範疇 & 教學階段分佈 -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="border border-border rounded-2xl p-4 sm:p-5">
-          <h4 class="text-sm font-bold text-pine mb-3">📚 各年級資源分佈</h4>
-          <div class="grid grid-cols-2 gap-2.5">
-            ${gradeCounts.map(g => `
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-page">
-                <span class="text-xs font-bold ${gradeTags[g.label]} px-2 py-0.5 rounded-full">${g.label}</span>
-                <span class="text-sm font-bold text-text">${g.count}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
+        <div class="border border-border rounded-2xl p-4 sm:p-5"><h4 class="text-sm font-bold text-pine mb-3">各年級資源分佈</h4><div class="grid grid-cols-2 gap-2.5">${gCounts.map(g=>`<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-page"><span class="text-xs font-bold ${g.cls} px-2 py-0.5 rounded-full">${g.val}</span><span class="text-sm font-bold">${g.count}</span></div>`).join('')}</div></div>
         <div class="border border-border rounded-2xl p-4 sm:p-5 space-y-4">
-          <div>
-            <h4 class="text-sm font-bold text-pine mb-3">📐 各數學範疇分佈</h4>
-            <div class="space-y-2">
-              ${strandCounts.map(st => `
-                <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-page text-xs">
-                  <span class="font-bold text-text">${st.label}</span>
-                  <span class="font-bold text-peach">${st.count} 份</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-          <div class="pt-2 border-t border-border">
-            <h4 class="text-sm font-bold text-pine mb-2">⏱️ 教學階段標註統計</h4>
-            <div class="flex flex-wrap gap-2">
-              ${stageCounts.map(sg => `
-                <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">${sg.label}：${sg.count}</span>
-              `).join('')}
-            </div>
-          </div>
+          <div><h4 class="text-sm font-bold text-pine mb-3">各數學範疇分佈</h4><div class="space-y-2">${cCounts.map(c=>`<div class="flex justify-between px-3 py-1.5 rounded-xl bg-page text-xs"><span class="font-bold">${c.val}</span><span class="font-bold text-peach">${c.count} 份</span></div>`).join('')}</div></div>
+          <div class="pt-2 border-t border-border"><h4 class="text-sm font-bold text-pine mb-2">教學階段標註統計</h4><div class="flex flex-wrap gap-2">${stCounts.map(st=>`<span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">${st.label}：${st.count}</span>`).join('')}</div></div>
         </div>
-      </div>
-    `;
-    document.getElementById('statsModal').classList.remove('hidden');
+      </div>`;
+    $('statsModal').classList.remove('hidden');
   };
+  window.closeStatsModal = () => $('statsModal').classList.add('hidden');
 
-  window.closeStatsModal = () => document.getElementById('statsModal').classList.add('hidden');
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 預覽彈窗與獨立跳轉連結
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  window.openPreviewModal = (workId) => {
-    const work = allWorks.find(w => w.id === workId);
-    if (!work) return;
-    
-    const school = getSchoolByCodeOrEmail(work.schoolCode || work.username);
-    currentPreviewUrl = formatLink(work.url); 
-    currentPreviewWorkId = workId;
-    currentModalSchoolCode = school.code;
-    
-    document.getElementById('modalSchoolLogo').src = school.logo;
-    document.getElementById('modalTitle').textContent = work.title;
-    document.getElementById('modalAuthor').textContent = `${school.name} · ${work.teacherName || '老師'} (${work.grade})`;
-    document.getElementById('modalIframe').srcdoc = work.htmlCode;
-    
-    document.getElementById('previewModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-  };
-
-  window.closePreview = () => {
-    document.getElementById('previewModal').classList.add('hidden');
-    document.getElementById('modalIframe').srcdoc = '';
-    document.body.style.overflow = '';
-  };
-
-  window.openStandaloneWork = () => {
-    if (currentPreviewUrl && currentPreviewUrl !== '#') {
-      window.open(currentPreviewUrl, '_blank');
-    } else {
-      alert("此作品未提供有效的跳轉連結");
-    }
-  };
-
-  window.copyWorkLink = (workId, e) => {
-    if (e) e.stopPropagation();
-    const work = allWorks.find(w => w.id === workId);
-    if (!work) return;
-    const link = formatLink(work.url);
-    navigator.clipboard.writeText(link).then(() => {
-      window.showToast('🔗 已複製資源專屬連結！');
-    }).catch(() => {
-      const ta = document.createElement('textarea');
-      ta.value = link; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); document.body.removeChild(ta);
-      window.showToast('🔗 連結已複製！');
+  window.exportWorksCSV = () => {
+    if (!currentUser?.isAdmin) return;
+    const ce = (v) => `"${String(v||'').replace(/"/g,'""').replace(/\r?\n/g,' ')}"`;
+    const headers = ['精選狀態','學校代碼','學校名稱','教師署名','作品名稱','適用年級','數學範疇','教學階段','獨立分享連結','發佈日期','最後更新日期'];
+    const rows = allWorks.map(w => {
+      const s = getSchool(w.schoolCode||w.username);
+      return [w.isPinned?'精選置頂':'一般', s.code, s.name, w.teacherName, w.title, w.grade, w.category, (w.stages||[]).join('、'), fmtUrl(w.url), w.createdAt?new Date(w.createdAt).toLocaleDateString('zh-TW'):'', w.updatedAt?new Date(w.updatedAt).toLocaleDateString('zh-TW'):''].map(ce).join(',');
     });
+    const blob = new Blob(['\uFEFF' + [headers.map(ce).join(','), ...rows].join('\r\n')], { type:'text/csv;charset=utf-8;' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `QTN聯校數學資源總表_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+    window.showToast('已匯出 Excel 專用 CSV 報表');
   };
 
-  window.copyModalWorkLink = () => {
-    if (currentPreviewWorkId) window.copyWorkLink(currentPreviewWorkId);
-  };
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // 啟動初始化程序
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  const urlParams = new URLSearchParams(window.location.search);
-  window.viewId = urlParams.get('id');
-
-  function loadStandaloneWork(id) {
-    document.body.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;color:#1A2352;font-weight:bold;">正在載入 QTN 數學互動資源...</div>';
-    const docRef = doc(db, "works", id);
-    getDoc(docRef).then(docSnap => {
-      if (docSnap.exists() && !docSnap.data().isDeleted) {
-        const data = docSnap.data();
-        document.title = data.title + " | QTN聯校數學資源庫";
-        document.body.style.margin = "0";
-        document.body.style.overflow = "hidden";
-        document.body.style.backgroundColor = "#FFFFFF";
-        document.body.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin" style="width:100vw;height:100vh;border:none;" srcdoc="${escapeAttr(data.htmlCode)}"></iframe>`;
-      } else {
-        document.body.innerHTML = '<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;padding:20px;text-align:center;"><h2 style="color:#C42127;margin-bottom:10px;">找不到此資源</h2><p style="color:#86868B;">該網頁可能已被作者刪除或網址有誤。</p></div>';
-      }
-    }).catch(() => {
-      document.body.innerHTML = '<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;padding:20px;text-align:center;"><p style="color:#1A2352;font-weight:bold;margin-bottom:16px;">⚠️ 流動網絡載入逾時，請點擊重試</p><button onclick="location.reload()" style="padding:10px 24px;background:#1A2352;color:white;border:none;border-radius:10px;font-weight:bold;cursor:pointer;">重新載入</button></div>';
-    });
+  function updateModalManageBar(w) {
+    $('modalPinnedBadge').classList.toggle('hidden', !w.isPinned);
+    const can = currentUser && (w.userId === currentUser.uid || currentUser.isAdmin);
+    $('modalManageBar').classList.toggle('hidden', !can);
+    $('modalManageBar').classList.toggle('flex', can);
+    if (!can) return;
+    $('modalManageLabel').textContent = (w.userId !== currentUser.uid && currentUser.isAdmin) ? '管理員協作模式（修改後將保留原學校署名）' : '本校作品管理操作';
+    $('modalPinBtn').classList.toggle('hidden', !currentUser.isAdmin);
+    $('modalPinBtn').classList.toggle('inline-flex', currentUser.isAdmin);
+    if (currentUser.isAdmin) $('modalPinBtn').textContent = w.isPinned ? '取消精選置頂' : '設為精選置頂';
   }
 
+  window.openPreviewModal = (id) => {
+    const w = allWorks.find(x => x.id === id); if (!w) return;
+    const s = getSchool(w.schoolCode||w.username);
+    previewUrl = fmtUrl(w.url); previewWorkId = id; modalSchoolCode = s.code;
+    $('modalSchoolLogo').src = s.logo; $('modalTitle').textContent = w.title;
+    $('modalAuthor').textContent = `${s.name} · ${w.teacherName||'老師'} (${w.grade})`;
+    $('modalIframe').srcdoc = w.htmlCode;
+    updateModalManageBar(w);
+    $('previewModal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  };
+  window.closePreview = () => { $('previewModal').classList.add('hidden'); $('modalIframe').srcdoc = ''; document.body.style.overflow = ''; };
+  window.togglePinFromModal = () => previewWorkId && window.togglePinWork(previewWorkId);
+  window.viewHistoryFromModal = () => { if (!previewWorkId) return; const id = previewWorkId; window.closePreview(); window.viewHistory(id); };
+  window.editWorkFromModal = () => previewWorkId && window.editWork(previewWorkId);
+  window.deleteWorkFromModal = () => previewWorkId && window.deleteWork(previewWorkId);
+  window.openStandaloneWork = () => (previewUrl && previewUrl !== '#') ? window.open(previewUrl, '_blank') : alert("此作品未提供有效的跳轉連結");
+
+  window.copyWorkLink = (id, e) => {
+    if (e) e.stopPropagation();
+    const w = allWorks.find(x => x.id === id); if (!w) return;
+    const link = fmtUrl(w.url);
+    navigator.clipboard.writeText(link).then(() => window.showToast('已複製資源專屬連結')).catch(() => {
+      const ta = document.createElement('textarea'); ta.value = link; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); window.showToast('連結已複製');
+    });
+  };
+  window.copyModalWorkLink = () => previewWorkId && window.copyWorkLink(previewWorkId);
+
+  window.showSchoolInfoModal = (code, e) => {
+    if (e) e.stopPropagation();
+    const s = getSchool(code);
+    $('infoModalLogo').src = s.logo; $('infoModalCode').textContent = s.code; $('infoModalName').textContent = s.name;
+    $('infoModalFilterBtn').onclick = () => { window.closeSchoolInfoModal(); window.filterBySchool(s.code); };
+    $('schoolInfoModal').classList.remove('hidden');
+  };
+  window.closeSchoolInfoModal = () => $('schoolInfoModal').classList.add('hidden');
+  window.showCurrentModalSchoolInfo = () => modalSchoolCode && window.showSchoolInfoModal(modalSchoolCode);
+
+  window.viewId = new URLSearchParams(location.search).get('id');
   if (window.viewId) {
-    loadStandaloneWork(window.viewId);
+    document.body.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;color:#1A2352;font-weight:bold;">正在載入 QTN 數學互動資源...</div>';
+    getDoc(doc(db, "works", window.viewId)).then(snap => {
+      if (snap.exists() && snap.data().isDeleted !== true) {
+        const d = snap.data();
+        document.title = `${d.title} | QTN聯校數學資源庫`;
+        document.body.style.cssText = 'margin:0;overflow:hidden;background:#fff;';
+        document.body.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin" style="width:100vw;height:100vh;border:none;" srcdoc="${escAttr(d.htmlCode)}"></iframe>`;
+      } else {
+        document.body.innerHTML = '<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;padding:20px;text-align:center;"><h2 style="color:#C42127;margin-bottom:10px;">找不到此資源</h2><p style="color:#86868B;">該網頁可能已被作者下架或網址有誤。</p></div>';
+      }
+    }).catch(() => {
+      document.body.innerHTML = '<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;padding:20px;text-align:center;"><p style="color:#1A2352;font-weight:bold;margin-bottom:16px;">流動網絡載入逾時，請點擊重試</p><button onclick="location.reload()" style="padding:10px 24px;background:#1A2352;color:#fff;border:none;border-radius:10px;font-weight:bold;cursor:pointer;">重新載入</button></div>';
+    });
   } else {
+    renderFilterUI();
+    renderUploadTagUI();
     document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
   }
 </script>
