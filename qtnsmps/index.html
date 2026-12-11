@@ -94,7 +94,7 @@
       <div class="bg-surface rounded-2xl shadow-apple p-6 sm:p-8 border border-border/50 space-y-4 sm:space-y-5">
         <div>
           <label class="text-xs font-bold text-muted mb-1.5 block">學校電郵</label>
-          <input type="email" id="loginAccount" placeholder="例如：maths@saumingps.edu.hk" autocomplete="email" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full px-4 py-3 rounded-xl border border-border bg-page text-sm focus:bg-white"/>
+          <input type="email" id="loginAccount" placeholder="請輸入獲發配的學校電郵" autocomplete="email" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full px-4 py-3 rounded-xl border border-border bg-page text-sm focus:bg-white"/>
         </div>
         <div>
           <div class="flex items-center justify-between mb-1.5">
@@ -232,7 +232,7 @@
       </div>
     </div>
 
-    <!-- 學校校章列 -->
+    <!-- 學校校章列 (7 間學校全部立即展示) -->
     <div class="bg-surface rounded-2xl p-4 sm:p-5 mb-5 shadow-apple border border-border/50">
       <div class="flex items-center justify-between mb-3 gap-2">
         <span class="text-xs sm:text-sm font-bold text-pine flex items-center gap-2">
@@ -307,7 +307,7 @@
   </section>
 </main>
 
-<footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">系統製作者: 陳沅昊老師 &nbsp;·&nbsp; v2.3</footer>
+<footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">系統製作者: 陳沅昊老師 &nbsp;·&nbsp; v2.4</footer>
 
 <!-- ③ 側邊欄：本校作品 & 管理員控制台 -->
 <div id="profileOverlay" class="hidden fixed inset-0 z-40 bg-text/20 backdrop-blur-sm" onclick="closeProfilePanel()"></div>
@@ -450,24 +450,29 @@
   ];
   const STAGES = ['預習', '課堂活動', '課後延伸'];
 
-  // 內建底座：秀明小學（其他學校日後直接於 Firestore「schools」集合動態新增與管理）
-  const DEFAULT_SCHOOLS = [
-    { code:'QTNSMPS', email:'maths@saumingps.edu.hk', name:'秀明小學', logo:'./logo1.jpg', order:1 }
-  ];
+  // 方案 2：純 UID 對照（不寫入任何學校登入電郵！建好帳號後把 User UID 貼入 uid 欄位即可）
+  const SCHOOLS = [
+    { uid:'', code:'QTNSMPS',  name:'秀明小學', logo:'./logo1.jpg', order:1 },
+    { uid:'', code:'QTNHYCS',  name:'合一堂學校', logo:'./logo2.jpg', order:2 },
+    { uid:'', code:'QTNFDBWA', name:'五邑工商總會學校', logo:'./logo3.jpg', order:3 },
+    { uid:'', code:'QTNCYOS',  name:'博愛醫院歷屆總理聯誼會鄭任安夫人學校', logo:'./logo4.jpg', order:4 },
+    { uid:'', code:'QTNTMPS',  name:'香港紅卍字會屯門卍慈小學', logo:'./logo5.jpg', order:5 },
+    { uid:'', code:'QTNKFWC',  name:'聖公會嘉福榮真小學', logo:'./logo6.jpg', order:6 },
+    { uid:'', code:'QTNBFMS',  name:'福德學校', logo:'./logo7.jpg', order:7 }
+  ].sort((a,b) => a.order - b.order);
 
-  let SCHOOLS = [...DEFAULT_SCHOOLS], schoolsLoaded = false;
-  const CACHE_KEY = 'qtnMathsWorksCache_v2', SCHOOLS_CACHE_KEY = 'qtnMathsSchoolsCache_v1';
+  const CACHE_KEY = 'qtnMathsWorksCache_v2';
   const MAX_WARN_BYTES = 800 * 1024, MAX_HARD_BYTES = 950 * 1024;
 
   let currentUser = null, allWorks = [], selectedStages = [], isFormDirty = false, isInitialAuth = true;
   let fSchool = '全部', fGrade = '全部', fCat = '全部', fStage = '全部', fPinned = false, fSearch = '', fSort = 'time';
   let previewUrl = '', previewWorkId = '', modalSchoolCode = '', profileTab = 'mine', adminSearch = '';
 
-  const getSchool = (key) => {
-    if (!key) return SCHOOLS[0];
-    const k = String(key).trim().toLowerCase();
-    return SCHOOLS.find(s => s.code.toLowerCase() === k || (s.email && s.email.toLowerCase() === k))
-      || { code:k.split('@')[0].toUpperCase(), email:k, name:k, logo:'./logo0.jpg', order:99 };
+  const getSchool = (key, emailHint = '') => {
+    const k = String(key || '').trim(), kLow = k.toLowerCase(), eLow = String(emailHint || '').trim().toLowerCase();
+    return SCHOOLS.find(s => (s.uid && s.uid === k) || (kLow && s.code.toLowerCase() === kLow))
+      || (eLow === 'maths@saumingps.edu.hk' ? SCHOOLS[0] : null)
+      || { code:(eLow ? eLow.split('@')[0] : (k || 'QTN')).toUpperCase(), name:eLow || k || '協作學校', logo:'./logo0.jpg', order:99 };
   };
   const gradeBadgeCls = (g) => (GRADES.find(x => x.val === g)?.cls) || 'bg-gray-100 text-gray-700';
   const fmtUrl = (u) => !u ? '#' : (/^https?:\/\//i.test(u) ? u : 'https://' + u);
@@ -541,7 +546,7 @@
   window.showMsg = (id, msg) => { const el = $(id); el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 6000); };
 
   const checkAdmin = async (u) => {
-    if (getSchool(u.email).code === 'QTNSMPS') return true;
+    if (getSchool(u.uid, u.email).code === 'QTNSMPS') return true;
     try { return (await getDoc(doc(db, "admins", u.uid))).exists(); } catch { return false; }
   };
   const updateUserUI = (u) => {
@@ -556,7 +561,6 @@
     $('uploadSchoolBannerText').textContent = `發佈學校：${u.schoolName} (${u.schoolCode})`;
   };
 
-  // 直接以電郵登入 + 忘記密碼寄信
   window.handleLogin = async () => {
     const email = $('loginAccount').value.trim(), pass = $('loginPassword').value;
     if (!email || !pass) return window.showMsg('loginError', '請輸入學校電郵與密碼');
@@ -565,8 +569,7 @@
     try {
       btn.disabled = true; btn.textContent = '登入驗證中...';
       const cred = await signInWithEmailAndPassword(auth, email, pass);
-      await fetchSchools(false);
-      const s = getSchool(cred.user.email);
+      const s = getSchool(cred.user.uid, cred.user.email);
       currentUser = { uid: cred.user.uid, schoolCode: s.code, schoolName: s.name, logo: s.logo, isAdmin: await checkAdmin(cred.user) };
       updateUserUI(currentUser);
       window.showToast(`歡迎 ${s.name} 老師登入`);
@@ -592,8 +595,7 @@
   onAuthStateChanged(auth, async (user) => {
     if (window.viewId) return;
     if (user) {
-      await fetchSchools(false);
-      const s = getSchool(user.email);
+      const s = getSchool(user.uid, user.email);
       currentUser = { uid: user.uid, schoolCode: s.code, schoolName: s.name, logo: s.logo, isAdmin: await checkAdmin(user) };
       $('navGuest').classList.add('hidden');
       $('navUser').classList.replace('hidden','flex');
@@ -608,38 +610,6 @@
     }
     isInitialAuth = false;
   });
-
-  async function fetchSchools(force = false) {
-    if (schoolsLoaded && !force) return;
-    for (let i = 0; i <= 2; i++) {
-      try {
-        const snap = await getDocs(collection(db, "schools"));
-        const map = new Map(DEFAULT_SCHOOLS.map(s => [s.code.toUpperCase(), { ...s }]));
-        if (!snap.empty) {
-          snap.docs.forEach(d => {
-            const data = d.data(), code = (data.code || d.id).toUpperCase();
-            map.set(code, { code, email:(data.email||'').trim().toLowerCase(), name:data.name||code, logo:data.logo||'./logo0.jpg', order:typeof data.order==='number'?data.order:99 });
-          });
-        }
-        SCHOOLS = Array.from(map.values()).sort((a,b) => a.order - b.order);
-        try { localStorage.setItem(SCHOOLS_CACHE_KEY, JSON.stringify(SCHOOLS)); } catch {}
-        schoolsLoaded = true;
-        return;
-      } catch {
-        if (i < 2) await new Promise(r => setTimeout(r, 800));
-      }
-    }
-    try {
-      const cached = JSON.parse(localStorage.getItem(SCHOOLS_CACHE_KEY) || 'null');
-      if (Array.isArray(cached) && cached.length) {
-        const map = new Map(DEFAULT_SCHOOLS.map(s => [s.code.toUpperCase(), { ...s }]));
-        cached.forEach(s => { if (s && s.code) map.set(s.code.toUpperCase(), s); });
-        SCHOOLS = Array.from(map.values()).sort((a,b) => a.order - b.order);
-        return;
-      }
-    } catch {}
-    SCHOOLS = [...DEFAULT_SCHOOLS];
-  }
 
   async function fetchWithRetry(retries = 2) {
     let err = null;
@@ -663,7 +633,6 @@
     $('loadingState').classList.remove('hidden');
     ['errorState','emptyState','cacheNotice'].forEach(id => $(id).classList.add('hidden'));
     $('artworkGrid').innerHTML = '';
-    await fetchSchools(force);
     const res = await fetchWithRetry(2);
     $('loadingState').classList.add('hidden');
     if (res.ok) { allWorks = res.works; if (res.fromCache) $('cacheNotice').classList.remove('hidden'); window.renderGallery(); }
@@ -708,7 +677,7 @@
     $('heroTotalCount').textContent = allWorks.length;
 
     let list = allWorks.filter(w => {
-      const s = getSchool(w.schoolCode || w.username);
+      const s = getSchool(w.schoolCode || w.userId);
       if (fSchool !== '全部' && s.code !== fSchool) return false;
       if (fGrade !== '全部' && w.grade !== fGrade) return false;
       if (fCat !== '全部' && w.category !== fCat) return false;
@@ -734,7 +703,7 @@
     $('emptyState').classList.add('hidden');
 
     $('artworkGrid').innerHTML = list.map(w => {
-      const s = getSchool(w.schoolCode || w.username);
+      const s = getSchool(w.schoolCode || w.userId);
       const pin = w.isPinned ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold text-pine text-[10px] font-bold shadow-sm"><svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>精選</span>` : '';
       const stages = (w.stages||[]).length ? `<div class="flex flex-wrap gap-1 mt-2">${w.stages.map(st=>`<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70">${esc(st)}</span>`).join('')}</div>` : '';
       return `
@@ -747,10 +716,10 @@
         <div class="p-4 flex-1 flex flex-col">
           <h3 class="font-bold text-text text-sm sm:text-base mb-2 line-clamp-1">${esc(w.title)}</h3>
           <div class="flex items-center gap-2 mt-auto">
-            <button type="button" onclick="showSchoolInfoModal('${s.code}',event)" title="查看學校全稱：${escAttr(s.name)}" class="w-8 h-8 rounded-lg bg-white border border-border p-0.5 shrink-0 hover:border-pine shadow-sm"><img src="${escAttr(s.logo)}" alt="${escAttr(s.name)}" class="w-full h-full object-contain"/></button>
+            <button type="button" onclick="showSchoolInfoModal('${escAttr(s.code)}',event)" title="查看學校全稱：${escAttr(s.name)}" class="w-8 h-8 rounded-lg bg-white border border-border p-0.5 shrink-0 hover:border-pine shadow-sm"><img src="${escAttr(s.logo)}" alt="${escAttr(s.name)}" class="w-full h-full object-contain"/></button>
             <div class="min-w-0 flex-1">
               <p class="text-xs font-bold text-pine truncate">${esc(w.teacherName||w.username||'老師')}</p>
-              <p class="text-[10px] text-muted truncate hover:underline" onclick="showSchoolInfoModal('${s.code}',event)">${esc(s.name)}</p>
+              <p class="text-[10px] text-muted truncate hover:underline" onclick="showSchoolInfoModal('${escAttr(s.code)}',event)">${esc(s.name)}</p>
             </div>
             <button type="button" onclick="copyWorkLink('${w.id}',event)" class="px-2.5 py-1.5 rounded-lg bg-page hover:bg-gray-200 text-pine text-[11px] font-bold shrink-0">複製</button>
           </div>${stages}
@@ -791,7 +760,7 @@
       if (editId) {
         const old = allWorks.find(w => w.id === editId);
         if (!old) throw new Error('找不到原作品資料');
-        const ownerSchool = old.schoolName || getSchool(old.schoolCode).name;
+        const ownerSchool = old.schoolName || getSchool(old.schoolCode || old.userId).name;
         const editorLabel = old.userId !== currentUser.uid ? `${currentUser.schoolName} (管理員)` : teacherName;
         if (old.htmlCode !== htmlCode || old.url !== url || old.title !== title) {
           await addDoc(collection(db, "works", editId, "history"), { code:old.htmlCode, url:old.url||'', title:old.title||'', teacherName:old.teacherName||'', editedBy:editorLabel, timestamp:old.updatedAt||Date.now() });
@@ -810,7 +779,7 @@
   window.editWork = (id) => {
     const w = allWorks.find(x => x.id === id);
     if (!w || !currentUser || (w.userId !== currentUser.uid && !currentUser.isAdmin)) return;
-    const owner = getSchool(w.schoolCode || w.username), isHelp = w.userId !== currentUser.uid;
+    const owner = getSchool(w.schoolCode || w.userId), isHelp = w.userId !== currentUser.uid;
     $('artworkTitle').value = w.title; $('teacherName').value = (w.teacherName||'').replace(/\s*老師$/,''); $('artworkUrl').value = w.url||''; $('htmlCode').value = w.htmlCode;
     $('editingWorkId').value = id; $('selectedGrade').value = w.grade; $('selectedCategory').value = w.category;
     selectedStages = Array.isArray(w.stages) ? [...w.stages] : [];
@@ -831,7 +800,7 @@
   window.deleteWork = async (id) => {
     const w = allWorks.find(x => x.id === id); if (!w) return;
     const prefix = w.userId !== currentUser?.uid ? '管理員下架確認：' : '刪除確認：';
-    if (!confirm(`${prefix}確定要移除【${getSchool(w.schoolCode||w.username).name} - ${w.teacherName||'老師'}】的「${w.title}」嗎？\n\n注意：下架後前台將無法再看到或還原此作品。`)) return;
+    if (!confirm(`${prefix}確定要移除【${getSchool(w.schoolCode||w.userId).name} - ${w.teacherName||'老師'}】的「${w.title}」嗎？\n\n注意：下架後前台將無法再看到或還原此作品。`)) return;
     try {
       await updateDoc(doc(db, "works", id), { isDeleted:true, deletedAt:Date.now(), deletedBy:currentUser.schoolCode });
       window.showToast('作品已下架移除'); window.closePreview(); await window.loadAndRenderGallery(true); window.renderProfileWorks();
@@ -868,10 +837,10 @@
     if (!currentUser) return;
     let list = (currentUser.isAdmin && profileTab === 'all') ? [...allWorks] : allWorks.filter(w => w.userId === currentUser.uid);
     if (currentUser.isAdmin && profileTab === 'all' && adminSearch) {
-      list = list.filter(w => `${w.title||''} ${w.teacherName||''} ${getSchool(w.schoolCode||w.username).name||''}`.toLowerCase().includes(adminSearch));
+      list = list.filter(w => `${w.title||''} ${w.teacherName||''} ${getSchool(w.schoolCode||w.userId).name||''}`.toLowerCase().includes(adminSearch));
     }
     $('profileWorksList').innerHTML = !list.length ? `<p class="text-center text-muted mt-10 text-sm">${profileTab==='all'?'找不到符合的聯校作品':'本校尚未發佈任何資源'}</p>` : list.map(w => {
-      const s = getSchool(w.schoolCode||w.username), u = fmtUrl(w.url);
+      const s = getSchool(w.schoolCode||w.userId), u = fmtUrl(w.url);
       return `<div class="border ${w.isPinned?'border-gold bg-amber-50/30':'border-border bg-white'} rounded-xl p-3.5 shadow-sm">
         <div class="flex justify-between items-start gap-2 mb-1"><div class="flex items-center gap-1.5 min-w-0">${w.isPinned?'<span class="px-1.5 py-0.5 rounded bg-gold text-pine text-[9px] font-bold shrink-0">精選</span>':''}<h4 class="font-bold text-pine text-sm line-clamp-1">${esc(w.title)}</h4></div><span class="text-[10px] text-muted shrink-0">${new Date(w.updatedAt).toLocaleDateString()}</span></div>
         <p class="text-xs font-semibold text-muted mb-2 truncate">${esc(s.name)} · ${esc(w.teacherName||'老師')} · ${esc(w.grade)}</p>
@@ -922,7 +891,7 @@
 
   window.openStatsModal = () => {
     const total = allWorks.length, pinned = allWorks.filter(w => w.isPinned).length;
-    const sCounts = SCHOOLS.map(s => ({ ...s, count: allWorks.filter(w => getSchool(w.schoolCode||w.username).code === s.code).length }));
+    const sCounts = SCHOOLS.map(s => ({ ...s, count: allWorks.filter(w => getSchool(w.schoolCode||w.userId).code === s.code).length }));
     const maxS = Math.max(1, ...sCounts.map(s => s.count));
     const gCounts = GRADES.map(g => ({ ...g, count: allWorks.filter(w => w.grade === g.val).length }));
     const cCounts = STRANDS.map(c => ({ ...c, count: allWorks.filter(w => w.category === c.val).length }));
@@ -962,7 +931,7 @@
     const ce = (v) => `"${String(v||'').replace(/"/g,'""').replace(/\r?\n/g,' ')}"`;
     const headers = ['精選狀態','學校代碼','學校名稱','教師署名','作品名稱','適用年級','數學範疇','教學階段','獨立分享連結','發佈日期','最後更新日期'];
     const rows = allWorks.map(w => {
-      const s = getSchool(w.schoolCode||w.username);
+      const s = getSchool(w.schoolCode||w.userId);
       return [w.isPinned?'精選置頂':'一般', s.code, s.name, w.teacherName, w.title, w.grade, w.category, (w.stages||[]).join('、'), fmtUrl(w.url), w.createdAt?new Date(w.createdAt).toLocaleDateString('zh-TW'):'', w.updatedAt?new Date(w.updatedAt).toLocaleDateString('zh-TW'):''].map(ce).join(',');
     });
     const blob = new Blob(['\uFEFF' + [headers.map(ce).join(','), ...rows].join('\r\n')], { type:'text/csv;charset=utf-8;' });
@@ -985,7 +954,7 @@
 
   window.openPreviewModal = (id) => {
     const w = allWorks.find(x => x.id === id); if (!w) return;
-    const s = getSchool(w.schoolCode||w.username);
+    const s = getSchool(w.schoolCode||w.userId);
     previewUrl = fmtUrl(w.url); previewWorkId = id; modalSchoolCode = s.code;
     $('modalSchoolLogo').src = s.logo; $('modalTitle').textContent = w.title;
     $('modalAuthor').textContent = `${s.name} · ${w.teacherName||'老師'} (${w.grade})`;
