@@ -77,6 +77,11 @@
             text-shadow: 2px 2px 5px rgba(0,0,0,0.05);
         }
 
+        /* 全螢幕時隱藏提示文字 */
+        .chart-panel:fullscreen .hint {
+            display: none;
+        }
+
         .btn-fullscreen {
             position: absolute;
             top: 15px;
@@ -104,8 +109,43 @@
         }
         
         .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-weight: 900; margin-bottom: 8px; font-size: 14px; color: #34495e;}
+        .form-group label { display: block; font-weight: 900; margin-bottom: 8px; font-size: 14px; color: #34495e; }
         
+        /* 單位標題旁的行內選項 */
+        .label-with-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: nowrap;
+        }
+        .label-with-options > label {
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+        .inline-radio-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .inline-radio-label {
+            display: flex !important;
+            align-items: center;
+            gap: 3px;
+            margin-bottom: 0 !important;
+            cursor: pointer;
+            font-size: 13px !important;
+            font-weight: 900;
+            color: #495057 !important;
+            white-space: nowrap;
+        }
+        .inline-radio-label input[type="radio"] {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+        }
+
         input[type="text"], input[type="number"] {
             width: 100%; padding: 12px; border: 2px solid #dfe6e9; 
             border-radius: 10px; font-size: 15px; font-family: inherit;
@@ -120,6 +160,7 @@
         .input-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
         .input-row .form-group { flex: 1 1 100px; margin-bottom: 0; }
         .input-row .form-group.title-group { flex: 2 1 100%; }
+        .input-row .form-group.unit-group { flex: 1.4 1 160px; }
         
         .checkbox-group {
             display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;
@@ -145,6 +186,10 @@
         .col-value { flex: 1; text-align: center; }
         .col-action { width: 40px; flex-shrink: 0; }
 
+        /* 雙數據模式下的欄位寬度分配 */
+        .dual-mode .col-name { flex: 1.4; }
+        .dual-mode .col-value { flex: 1.15; }
+
         .item-row {
             display: flex; gap: 8px; margin-bottom: 10px; align-items: center;
             background: #fff; padding: 8px; border-radius: 12px;
@@ -155,6 +200,20 @@
         .item-row:hover { transform: scale(1.01); border-color: #dcdde1; }
         .item-row input[type="text"] { flex: 2; margin: 0; }
         .item-row input[type="number"] { flex: 1; margin: 0; text-align: center; padding: 10px 4px; }
+
+        .item-row.dual-row input[type="text"] { flex: 1.4; }
+
+        .value-with-color {
+            flex: 1.15;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+        .value-with-color input[type="number"] {
+            flex: 1;
+            min-width: 0;
+        }
         
         .color-pickers { display: flex; flex-direction: column; gap: 4px; width: 36px; flex-shrink: 0; }
         .color-picker {
@@ -163,6 +222,24 @@
         }
         .color-picker::-webkit-color-swatch-wrapper { padding: 0; }
         .color-picker::-webkit-color-swatch { border: none; border-radius: inherit; }
+
+        /* 雙數據模式下的圓形顏色選取點 */
+        .color-dot {
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 2px solid #dfe6e9;
+            border-radius: 50%;
+            cursor: pointer;
+            overflow: hidden;
+            background: transparent;
+            flex-shrink: 0;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .color-dot::-webkit-color-swatch-wrapper { padding: 0; }
+        .color-dot::-webkit-color-swatch { border: none; border-radius: 50%; }
+        .color-dot::-moz-color-swatch { border: none; border-radius: 50%; }
         
         button {
             padding: 12px 18px; border: none; border-radius: 10px; cursor: pointer;
@@ -241,8 +318,14 @@
                 <label for="gridStep">📐 一大格代表</label>
                 <input type="number" id="gridStep" value="10" min="1" oninput="drawChart()">
             </div>
-            <div class="form-group">
-                <label for="chartUnit">📏 單位</label>
+            <div class="form-group unit-group">
+                <div class="label-with-options">
+                    <label for="chartUnit">📏 單位</label>
+                    <div class="inline-radio-group">
+                        <label class="inline-radio-label"><input type="radio" name="unitPos" value="y" checked onchange="drawChart()"> 縱軸</label>
+                        <label class="inline-radio-label"><input type="radio" name="unitPos" value="x" onchange="drawChart()"> 橫軸</label>
+                    </div>
+                </div>
                 <input type="text" id="chartUnit" value="人" placeholder="例:人,票" oninput="drawChart()">
             </div>
         </div>
@@ -253,6 +336,7 @@
             <label class="checkbox-label"><input type="radio" name="chartDir" value="horizontal" onchange="drawChart()"> 橫向</label>
             <div style="flex-grow: 1;"></div>
             <label class="checkbox-label"><input type="checkbox" id="cbGrid" checked onchange="drawChart()"> 顯示格線</label>
+            <label class="checkbox-label"><input type="checkbox" id="cbShowTotal" checked onchange="drawChart()"> 顯示總數</label>
         </div>
 
         <!-- 全新的雙數據控制區 -->
@@ -289,8 +373,8 @@
         </div>
 
         <h3>📋 數據編輯區</h3>
-        <div class="header-row">
-            <div class="col-color">色</div>
+        <div class="header-row" id="dataHeaderRow">
+            <div class="col-color" id="colColorHeader">色</div>
             <div class="col-name">項目</div>
             <div class="col-value">數量1</div>
             <div class="col-value" id="colValue2" style="display:none;">數量2</div>
@@ -329,6 +413,7 @@
     const hiddenColorPicker = document.getElementById('hiddenColorPicker');
     const chartPanel = document.getElementById('chartPanel');
     const cbGrid = document.getElementById('cbGrid');
+    const cbShowTotal = document.getElementById('cbShowTotal');
     const cbSecondSeries = document.getElementById('cbSecondSeries');
 
     let activeColorItemId = null;
@@ -359,6 +444,8 @@
         document.getElementById('colorLabel1').textContent = hasSecond ? '第一組顏色' : '棒條顏色';
         document.getElementById('colorLabel2Container').style.display = hasSecond ? 'flex' : 'none';
         document.getElementById('colValue2').style.display = hasSecond ? 'block' : 'none';
+        document.getElementById('colColorHeader').style.display = hasSecond ? 'none' : 'block';
+        document.getElementById('dataHeaderRow').classList.toggle('dual-mode', hasSecond);
         renderInputs();
     }
 
@@ -367,23 +454,31 @@
         dataItemsContainer.innerHTML = '';
         items.forEach((item) => {
             const row = document.createElement('div');
-            row.className = 'item-row';
+            row.className = hasSecond ? 'item-row dual-row' : 'item-row';
             
-            // 雙色塊或單色塊
-            const color2HTML = hasSecond ? `<input type="color" class="color-picker" value="${item.color2}" onchange="updateItem(${item.id}, 'color2', this.value)" title="第二組顏色">` : '';
-            // 第二數值框
-            const val2HTML = hasSecond ? `<input type="number" value="${item.value2}" oninput="updateItem(${item.id}, 'value2', this.value)" min="0" placeholder="數量2">` : '';
-
-            row.innerHTML = `
-                <div class="color-pickers">
-                    <input type="color" class="color-picker" value="${item.color1}" onchange="updateItem(${item.id}, 'color1', this.value)" title="第一組顏色">
-                    ${color2HTML}
-                </div>
-                <input type="text" value="${item.label}" oninput="updateItem(${item.id}, 'label', this.value)" placeholder="項目名稱">
-                <input type="number" value="${item.value1}" oninput="updateItem(${item.id}, 'value1', this.value)" min="0" placeholder="數量1">
-                ${val2HTML}
-                <button class="btn-delete" onclick="removeItem(${item.id})" title="刪除此項目">✖</button>
-            `;
+            if (hasSecond) {
+                row.innerHTML = `
+                    <input type="text" value="${item.label}" oninput="updateItem(${item.id}, 'label', this.value)" placeholder="項目名稱">
+                    <div class="value-with-color">
+                        <input type="color" class="color-dot" value="${item.color1}" onchange="updateItem(${item.id}, 'color1', this.value)" title="第一組顏色">
+                        <input type="number" value="${item.value1}" oninput="updateItem(${item.id}, 'value1', this.value)" min="0" placeholder="數量1">
+                    </div>
+                    <div class="value-with-color">
+                        <input type="color" class="color-dot" value="${item.color2}" onchange="updateItem(${item.id}, 'color2', this.value)" title="第二組顏色">
+                        <input type="number" value="${item.value2}" oninput="updateItem(${item.id}, 'value2', this.value)" min="0" placeholder="數量2">
+                    </div>
+                    <button class="btn-delete" onclick="removeItem(${item.id})" title="刪除此項目">✖</button>
+                `;
+            } else {
+                row.innerHTML = `
+                    <div class="color-pickers">
+                        <input type="color" class="color-picker" value="${item.color1}" onchange="updateItem(${item.id}, 'color1', this.value)" title="棒條顏色">
+                    </div>
+                    <input type="text" value="${item.label}" oninput="updateItem(${item.id}, 'label', this.value)" placeholder="項目名稱">
+                    <input type="number" value="${item.value1}" oninput="updateItem(${item.id}, 'value1', this.value)" min="0" placeholder="數量1">
+                    <button class="btn-delete" onclick="removeItem(${item.id})" title="刪除此項目">✖</button>
+                `;
+            }
             dataItemsContainer.appendChild(row);
         });
         drawChart();
@@ -469,6 +564,7 @@
 
         const hasSecond = cbSecondSeries.checked;
         const dualMode = document.querySelector('input[name="dualMode"]:checked').value;
+        const unitPos = document.querySelector('input[name="unitPos"]:checked').value;
         
         const validItems = items.filter(item => hasSecond ? (item.value1 > 0 || item.value2 > 0) : item.value1 > 0);
         if (validItems.length === 0) return;
@@ -503,8 +599,17 @@
         const baselineY = margin.top + innerH;
         const totalMinorGrids = (maxValue / gridStep) * 5; 
 
-        const yAxisTitleText = document.getElementById('yAxisTitle').value.trim();
-        const xAxisTitleText = document.getElementById('xAxisTitle').value.trim();
+        let yAxisTitleText = document.getElementById('yAxisTitle').value.trim();
+        let xAxisTitleText = document.getElementById('xAxisTitle').value.trim();
+
+        // 依使用者選擇將單位加在縱軸或橫軸標題上
+        if (unit) {
+            if (unitPos === 'y') {
+                yAxisTitleText = yAxisTitleText ? `${yAxisTitleText}(${unit})` : `(${unit})`;
+            } else if (unitPos === 'x') {
+                xAxisTitleText = xAxisTitleText ? `${xAxisTitleText}(${unit})` : `(${unit})`;
+            }
+        }
 
         // 綁定點擊長條觸發顏色編輯
         function attachClick(path, item, field) {
@@ -574,12 +679,12 @@
                     const x = centerX - groupW / 2;
                     // Bar 1 (Bottom)
                     const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p1.setAttribute("d", createVerticalBarPath(x, baselineY - bar1H, groupW, bar1H, 0)); // 底部平整
+                    p1.setAttribute("d", createVerticalBarPath(x, baselineY - bar1H, groupW, bar1H, 0));
                     p1.setAttribute("fill", item.color1); p1.setAttribute("class", "bar vertical");
                     attachClick(p1, item, 'color1'); barChart.appendChild(p1);
                     // Bar 2 (Top)
                     const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p2.setAttribute("d", createVerticalBarPath(x, baselineY - bar1H - bar2H, groupW, bar2H, 6)); // 頂部圓角
+                    p2.setAttribute("d", createVerticalBarPath(x, baselineY - bar1H - bar2H, groupW, bar2H, 6));
                     p2.setAttribute("fill", item.color2); p2.setAttribute("class", "bar vertical");
                     attachClick(p2, item, 'color2'); barChart.appendChild(p2);
                 }
@@ -660,12 +765,12 @@
                     const bar2W = (item.value2 / maxValue) * innerW;
                     // Bar 1 (Left)
                     const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p1.setAttribute("d", createHorizontalBarPath(margin.left, centerY - groupH / 2, bar1W, groupH, 0)); // 左平整
+                    p1.setAttribute("d", createHorizontalBarPath(margin.left, centerY - groupH / 2, bar1W, groupH, 0));
                     p1.setAttribute("fill", item.color1); p1.setAttribute("class", "bar horizontal");
                     attachClick(p1, item, 'color1'); barChart.appendChild(p1);
                     // Bar 2 (Right)
                     const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p2.setAttribute("d", createHorizontalBarPath(margin.left + bar1W, centerY - groupH / 2, bar2W, groupH, 6)); // 右圓角
+                    p2.setAttribute("d", createHorizontalBarPath(margin.left + bar1W, centerY - groupH / 2, bar2W, groupH, 6));
                     p2.setAttribute("fill", item.color2); p2.setAttribute("class", "bar horizontal");
                     attachClick(p2, item, 'color2'); barChart.appendChild(p2);
                 }
@@ -730,24 +835,24 @@
             barChart.appendChild(txt2);
         }
 
-        // 底部總數顯示
-        const total1 = validItems.reduce((sum, item) => sum + (item.value1 || 0), 0);
-        const total2 = hasSecond ? validItems.reduce((sum, item) => sum + (item.value2 || 0), 0) : 0;
-        
-        const totalTextNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        totalTextNode.setAttribute("x", margin.left + innerW / 2);
-        totalTextNode.setAttribute("y", svgH - 10);
-        totalTextNode.setAttribute("class", "total-text");
-        
-        let unitText = unit ? ' ' + unit : '';
-        if (hasSecond) {
-            const s1Name = document.getElementById('series1Name').value || '第一組';
-            const s2Name = document.getElementById('series2Name').value || '第二組';
-            totalTextNode.textContent = `總數：${total1}${unitText}`;
-        } else {
-            totalTextNode.textContent = `總數：${total1}${unitText}`;
+        // 底部總數顯示（依開關決定是否顯示）
+        if (cbShowTotal.checked) {
+            const total1 = validItems.reduce((sum, item) => sum + (item.value1 || 0), 0);
+            const total2 = hasSecond ? validItems.reduce((sum, item) => sum + (item.value2 || 0), 0) : 0;
+            
+            const totalTextNode = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            totalTextNode.setAttribute("x", margin.left + innerW / 2);
+            totalTextNode.setAttribute("y", svgH - 10);
+            totalTextNode.setAttribute("class", "total-text");
+            
+            let unitText = unit ? ' ' + unit : '';
+            if (hasSecond) {
+                totalTextNode.textContent = `總數：${total1}${unitText}`;
+            } else {
+                totalTextNode.textContent = `總數：${total1}${unitText}`;
+            }
+            barChart.appendChild(totalTextNode);
         }
-        barChart.appendChild(totalTextNode);
     }
 
     renderInputs();
