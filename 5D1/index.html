@@ -262,7 +262,7 @@
             transition: opacity 0.2s, filter 0.2s; 
             stroke: #111111;       
             stroke-width: 1.5px;   
-            stroke-linejoin: round; 
+            stroke-linejoin: miter; 
         }
         .bar:hover { opacity: 0.85; filter: brightness(1.1); }
         
@@ -654,7 +654,7 @@
                     const x = centerX - groupW / 2;
                     const y = baselineY - barH;
                     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    path.setAttribute("d", createVerticalBarPath(x, y, groupW, barH, 6));
+                    path.setAttribute("d", createVerticalBarPath(x, y, groupW, barH, 0));
                     path.setAttribute("fill", item.color1);
                     path.setAttribute("class", "bar vertical");
                     attachClick(path, item, 'color1');
@@ -664,13 +664,13 @@
                     // Bar 1
                     const bar1H = (item.value1 / maxValue) * innerH;
                     const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p1.setAttribute("d", createVerticalBarPath(centerX - barW, baselineY - bar1H, barW, bar1H, 6));
+                    p1.setAttribute("d", createVerticalBarPath(centerX - barW, baselineY - bar1H, barW, bar1H, 0));
                     p1.setAttribute("fill", item.color1); p1.setAttribute("class", "bar vertical");
                     attachClick(p1, item, 'color1'); barChart.appendChild(p1);
                     // Bar 2
                     const bar2H = (item.value2 / maxValue) * innerH;
                     const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p2.setAttribute("d", createVerticalBarPath(centerX, baselineY - bar2H, barW, bar2H, 6));
+                    p2.setAttribute("d", createVerticalBarPath(centerX, baselineY - bar2H, barW, bar2H, 0));
                     p2.setAttribute("fill", item.color2); p2.setAttribute("class", "bar vertical");
                     attachClick(p2, item, 'color2'); barChart.appendChild(p2);
                 } else { // Stacked
@@ -684,7 +684,7 @@
                     attachClick(p1, item, 'color1'); barChart.appendChild(p1);
                     // Bar 2 (Top)
                     const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p2.setAttribute("d", createVerticalBarPath(x, baselineY - bar1H - bar2H, groupW, bar2H, 6));
+                    p2.setAttribute("d", createVerticalBarPath(x, baselineY - bar1H - bar2H, groupW, bar2H, 0));
                     p2.setAttribute("fill", item.color2); p2.setAttribute("class", "bar vertical");
                     attachClick(p2, item, 'color2'); barChart.appendChild(p2);
                 }
@@ -743,7 +743,7 @@
                 if (!hasSecond) {
                     const barW = (item.value1 / maxValue) * innerW;
                     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    path.setAttribute("d", createHorizontalBarPath(margin.left, centerY - groupH / 2, barW, groupH, 6));
+                    path.setAttribute("d", createHorizontalBarPath(margin.left, centerY - groupH / 2, barW, groupH, 0));
                     path.setAttribute("fill", item.color1); path.setAttribute("class", "bar horizontal");
                     attachClick(path, item, 'color1'); barChart.appendChild(path);
                 } else if (dualMode === 'grouped') {
@@ -751,13 +751,13 @@
                     // Bar 1
                     const bar1W = (item.value1 / maxValue) * innerW;
                     const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p1.setAttribute("d", createHorizontalBarPath(margin.left, centerY - barH, bar1W, barH, 6));
+                    p1.setAttribute("d", createHorizontalBarPath(margin.left, centerY - barH, bar1W, barH, 0));
                     p1.setAttribute("fill", item.color1); p1.setAttribute("class", "bar horizontal");
                     attachClick(p1, item, 'color1'); barChart.appendChild(p1);
                     // Bar 2
                     const bar2W = (item.value2 / maxValue) * innerW;
                     const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p2.setAttribute("d", createHorizontalBarPath(margin.left, centerY, bar2W, barH, 6));
+                    p2.setAttribute("d", createHorizontalBarPath(margin.left, centerY, bar2W, barH, 0));
                     p2.setAttribute("fill", item.color2); p2.setAttribute("class", "bar horizontal");
                     attachClick(p2, item, 'color2'); barChart.appendChild(p2);
                 } else { // Stacked
@@ -770,7 +770,7 @@
                     attachClick(p1, item, 'color1'); barChart.appendChild(p1);
                     // Bar 2 (Right)
                     const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                    p2.setAttribute("d", createHorizontalBarPath(margin.left + bar1W, centerY - groupH / 2, bar2W, groupH, 6));
+                    p2.setAttribute("d", createHorizontalBarPath(margin.left + bar1W, centerY - groupH / 2, bar2W, groupH, 0));
                     p2.setAttribute("fill", item.color2); p2.setAttribute("class", "bar horizontal");
                     attachClick(p2, item, 'color2'); barChart.appendChild(p2);
                 }
