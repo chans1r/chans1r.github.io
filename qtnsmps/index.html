@@ -199,7 +199,7 @@
           <div class="px-4 py-2.5 bg-gray-100 border-b border-border text-xs font-bold text-muted flex items-center gap-2">
             <svg class="w-4 h-4 text-pine" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>即時預覽
           </div>
-          <div class="flex-1 overflow-hidden relative"><iframe id="livePreviewIframe" sandbox="allow-scripts allow-same-origin" class="absolute inset-0 w-full h-full border-none bg-white"></iframe></div>
+          <div class="flex-1 overflow-hidden relative"><iframe id="livePreviewIframe" sandbox="allow-scripts allow-same-origin allow-modals" class="absolute inset-0 w-full h-full border-none bg-white"></iframe></div>
         </div>
       </div>
 
@@ -381,7 +381,7 @@
         <button onclick="deleteWorkFromModal()" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-peach font-bold hover:bg-red-100">下架移除</button>
       </div>
     </div>
-    <div class="flex-1 bg-white relative"><iframe id="modalIframe" sandbox="allow-scripts allow-same-origin" class="w-full h-full border-none"></iframe></div>
+    <div class="flex-1 bg-white relative"><iframe id="modalIframe" sandbox="allow-scripts allow-same-origin allow-modals" class="w-full h-full border-none"></iframe></div>
   </div>
 </div>
 
@@ -709,7 +709,7 @@
       return `
       <div class="artwork-card bg-surface rounded-2xl border ${w.isPinned?'border-gold ring-1 ring-gold/40':'border-border'} overflow-hidden flex flex-col cursor-pointer" onclick="openPreviewModal('${w.id}')">
         <div class="h-36 sm:h-40 relative bg-gray-50 border-b border-border overflow-hidden group">
-          <iframe sandbox="allow-scripts allow-same-origin" srcdoc="${escAttr(w.htmlCode)}" class="absolute inset-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none opacity-85 group-hover:opacity-100"></iframe>
+          <iframe sandbox="allow-scripts allow-same-origin allow-modals" srcdoc="${escAttr(w.htmlCode)}" class="absolute inset-0 w-[200%] h-[200%] origin-top-left scale-50 pointer-events-none opacity-85 group-hover:opacity-100"></iframe>
           <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${gradeBadgeCls(w.grade)} shadow-sm border border-black/5">${esc(w.grade)}</span>${pin}</div>
           ${w.category ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-pine shadow-sm border border-black/5">${esc(w.category)}</span>` : ''}
         </div>
@@ -997,7 +997,7 @@
         const d = snap.data();
         document.title = `${d.title} | QTN聯校數學資源庫`;
         document.body.style.cssText = 'margin:0;overflow:hidden;background:#fff;';
-        document.body.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin" style="width:100vw;height:100vh;border:none;" srcdoc="${escAttr(d.htmlCode)}"></iframe>`;
+        document.body.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin allow-modals" style="width:100vw;height:100vh;border:none;" srcdoc="${escAttr(d.htmlCode)}"></iframe>`;
       } else {
         document.body.innerHTML = '<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;padding:20px;text-align:center;"><h2 style="color:#C42127;margin-bottom:10px;">找不到此資源</h2><p style="color:#86868B;">該網頁可能已被作者下架或網址有誤。</p></div>';
       }
