@@ -802,7 +802,7 @@
   window.deleteWork = async (id) => {
     const w = allWorks.find(x => x.id === id); if (!w) return;
     const prefix = w.userId !== currentUser?.uid ? '管理員下架確認：' : '刪除確認：';
-    if (!confirm(`${prefix}確定要移除【${getSchool(w.schoolCode||w.userId).name} - ${w.teacherName||'老師'}】的「${w.title}」嗎？\n\n注意：下架後前台將無法再看到或還原此作品。`)) return;
+    if (!confirm(`${prefix}確定要移除【${getSchool(w.schoolCode||w.userId).name} - ${w.teacherName||'老師'}】的「${w.title}」嗎？\n\n注意：下架後將無法再看到或還原此作品。`)) return;
     try {
       await updateDoc(doc(db, "works", id), { isDeleted:true, deletedAt:Date.now(), deletedBy:currentUser.schoolCode });
       window.showToast('作品已下架移除'); window.closePreview(); await window.loadAndRenderGallery(true); window.renderProfileWorks();
