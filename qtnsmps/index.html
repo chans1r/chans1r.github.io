@@ -83,7 +83,7 @@
 
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 flex flex-col">
 
-  <!-- 【A：教師登入（直接以電郵登入 + 忘記密碼）】 -->
+  <!-- 【A：教師登入】 -->
   <section id="section-auth" class="page-section">
     <div class="max-w-md mx-auto mt-4 sm:mt-8 w-full">
       <div class="text-center mb-6 sm:mb-8">
@@ -188,7 +188,7 @@
             </div>
             <div>
               <input type="file" id="htmlFileInput" accept=".html,.htm" class="hidden" onchange="handleFileUpload(event)">
-              <button type="button" onclick="$('htmlFileInput').click()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded flex items-center gap-1.5">
+              <button type="button" onclick="document.getElementById('htmlFileInput').click()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>上傳 HTML 檔
               </button>
             </div>
@@ -232,7 +232,7 @@
       </div>
     </div>
 
-    <!-- 學校校章列 (7 間學校全部立即展示) -->
+    <!-- 學校校章列 -->
     <div class="bg-surface rounded-2xl p-4 sm:p-5 mb-5 shadow-apple border border-border/50">
       <div class="flex items-center justify-between mb-3 gap-2">
         <span class="text-xs sm:text-sm font-bold text-pine flex items-center gap-2">
@@ -307,7 +307,7 @@
   </section>
 </main>
 
-<footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">系統製作者: 陳沅昊老師 &nbsp;·&nbsp; v2.4</footer>
+<footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">系統製作者: 陳沅昊老師 &nbsp;·&nbsp; v2.5</footer>
 
 <!-- ③ 側邊欄：本校作品 & 管理員控制台 -->
 <div id="profileOverlay" class="hidden fixed inset-0 z-40 bg-text/20 backdrop-blur-sm" onclick="closeProfilePanel()"></div>
@@ -438,6 +438,8 @@
   const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
   const $ = (id) => document.getElementById(id);
+  window.$ = $;
+
   const GRADES = [
     { val:'一年級', short:'小一', cls:'tag-g1' }, { val:'二年級', short:'小二', cls:'tag-g2' },
     { val:'三年級', short:'小三', cls:'tag-g3' }, { val:'四年級', short:'小四', cls:'tag-g4' },
@@ -450,7 +452,7 @@
   ];
   const STAGES = ['預習', '課堂活動', '課後延伸'];
 
-  // 方案 2：純 UID 對照（不寫入任何學校登入電郵！建好帳號後把 User UID 貼入 uid 欄位即可）
+  // 純 UID 對照（不寫入任何學校登入電郵！建好帳號後把 User UID 貼入 uid 欄位即可）
   const SCHOOLS = [
     { uid:'', code:'QTNSMPS',  name:'秀明小學', logo:'./logo1.jpg', order:1 },
     { uid:'', code:'QTNHYCS',  name:'合一堂學校', logo:'./logo2.jpg', order:2 },
@@ -529,9 +531,9 @@
 
   window.showSection = (id) => {
     if (!currentUser && id !== 'auth' && !window.viewId) id = 'auth';
-    if ($('section-upload').classList.contains('active') && id !== 'upload' && isFormDirty) {
-      if (!confirm('您有尚未儲存的修改內容，確定要離開並放棄編輯嗎？')) return;
-      isFormDirty = false;
+    if ($('section-upload').classList.contains('active') && id !== 'upload') {
+      if (isFormDirty && !confirm('您有尚未儲存的修改內容，確定要離開並放棄編輯嗎？')) return;
+      window.resetUploadForm();
     }
     document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
     $('section-' + id).classList.add('active');
@@ -804,6 +806,7 @@
     try {
       await updateDoc(doc(db, "works", id), { isDeleted:true, deletedAt:Date.now(), deletedBy:currentUser.schoolCode });
       window.showToast('作品已下架移除'); window.closePreview(); await window.loadAndRenderGallery(true); window.renderProfileWorks();
+      if (!$('profileOverlay').classList.contains('hidden')) document.body.style.overflow = 'hidden';
     } catch { alert('下架失敗，請確認權限設定'); }
   };
 
