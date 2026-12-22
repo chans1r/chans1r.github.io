@@ -307,7 +307,7 @@
   </section>
 </main>
 
-<footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">系統製作者: 陳沅昊老師 &nbsp;·&nbsp; v2.5</footer>
+<footer class="mt-auto py-6 text-center text-[11px] font-medium text-gray-400 w-full shrink-0">系統製作者: 陳沅昊老師 &nbsp;·&nbsp; v2.6</footer>
 
 <!-- ③ 側邊欄：本校作品 & 管理員控制台 -->
 <div id="profileOverlay" class="hidden fixed inset-0 z-40 bg-text/20 backdrop-blur-sm" onclick="closeProfilePanel()"></div>
@@ -452,15 +452,15 @@
   ];
   const STAGES = ['預習', '課堂活動', '課後延伸'];
 
-  // 純 UID 對照（不寫入任何學校登入電郵！建好帳號後把 User UID 貼入 uid 欄位即可）
+  // 純 UID 對照（已填入 6 間友校 UID，秀明小學自動對應 maths@saumingps.edu.hk）
   const SCHOOLS = [
-    { uid:'', code:'QTNSMPS',  name:'秀明小學', logo:'./logo1.jpg', order:1 },
-    { uid:'', code:'QTNHYCS',  name:'合一堂學校', logo:'./logo2.jpg', order:2 },
-    { uid:'', code:'QTNFDBWA', name:'五邑工商總會學校', logo:'./logo3.jpg', order:3 },
-    { uid:'', code:'QTNCYOS',  name:'博愛醫院歷屆總理聯誼會鄭任安夫人學校', logo:'./logo4.jpg', order:4 },
-    { uid:'', code:'QTNTMPS',  name:'香港紅卍字會屯門卍慈小學', logo:'./logo5.jpg', order:5 },
-    { uid:'', code:'QTNKFWC',  name:'聖公會嘉福榮真小學', logo:'./logo6.jpg', order:6 },
-    { uid:'', code:'QTNBFMS',  name:'福德學校', logo:'./logo7.jpg', order:7 }
+    { uid:'',                             code:'QTNSMPS',  name:'秀明小學', logo:'./logo1.jpg', order:1 },
+    { uid:'efr9kDj3KpOQ19LYhbIFgY2WdJ92', code:'QTNHYCS',  name:'合一堂學校', logo:'./logo2.jpg', order:2 },
+    { uid:'UCMRGcgUYCMaYBAumfaGlNvM6kp1', code:'QTNFDBWA', name:'五邑工商總會學校', logo:'./logo3.jpg', order:3 },
+    { uid:'oKiFQnNx5mfLV0kglMguRbIOT0r2', code:'QTNCYOS',  name:'博愛醫院歷屆總理聯誼會鄭任安夫人學校', logo:'./logo4.jpg', order:4 },
+    { uid:'L4uzY2lJUTN96tX3oVL8aH0wQMG2', code:'QTNTMPS',  name:'香港紅卍字會屯門卍慈小學', logo:'./logo5.jpg', order:5 },
+    { uid:'6jRxK3rrhZZTiLwRvNgrUny3p933', code:'QTNKFWC',  name:'聖公會嘉福榮真小學', logo:'./logo6.jpg', order:6 },
+    { uid:'MXojoS4FY1M5XW6236E0Mr8Kbel1', code:'QTNBFMS',  name:'福德學校', logo:'./logo7.jpg', order:7 }
   ].sort((a,b) => a.order - b.order);
 
   const CACHE_KEY = 'qtnMathsWorksCache_v2';
